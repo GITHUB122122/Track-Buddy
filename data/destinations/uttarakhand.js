@@ -132,7 +132,7 @@ const uttarakhand = {
       heading: "Discover the Divine Side of Uttarakhand",
       accent: "Uttarakhand",
       description: "Journey through sacred temples, ancient traditions and breathtaking Himalayan landscapes.",
-      price: 7499,
+      price: 7499999,
       originalPrice: 9999,
       cta: "Request a Callback",
       photo: photos["hero-divine"],
