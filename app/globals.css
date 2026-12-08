@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+
+  --animate-marquee: marquee 45s linear infinite;
+  --animate-fade-up: fade-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #f7f9f6;
+  color: #0f2a24;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Tailwind v4 resets buttons to the default arrow cursor — restore the hand pointer */
+button:not(:disabled),
+[role="button"],
+[role="tab"],
+select,
+summary,
+label:has(select) {
+  cursor: pointer;
+}
+
+::selection {
+  background-color: #f2b441;
+  color: #0f2a24;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 700;
+}

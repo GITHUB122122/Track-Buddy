@@ -1,0 +1,77 @@
+import Link from "next/link";
+import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
+import Logo from "@/components/ui/Logo";
+import SocialIcons from "@/components/ui/SocialIcons";
+import { contact, footerLinks } from "@/data/site";
+
+export default function Footer() {
+  const year = new Date().getFullYear();
+
+  return (
+    <footer className="relative overflow-hidden bg-[#0B1412] text-[#F7F9F6]">
+      {/* Oversized wordmark */}
+      <p
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-4 left-1/2 -translate-x-1/2 select-none whitespace-nowrap font-display text-[15vw] leading-none font-semibold text-white/[0.03]"
+      >
+        TrackBuddy
+      </p>
+
+      <div className="relative mx-auto max-w-7xl px-5 pt-20 pb-10 sm:px-8 lg:pt-28">
+        <div className="grid gap-14 lg:grid-cols-[1.3fr_2fr]">
+          <div>
+            <Logo />
+            <p className="mt-6 max-w-sm leading-relaxed text-white/60">
+              Small group Himalayan treks, snow expeditions and road trips, led by people who call the mountains home.
+            </p>
+            <ul className="mt-8 space-y-3 text-sm text-white/70">
+              <li className="flex items-start gap-3">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#F2B441]" />
+                {contact.address}
+              </li>
+              <li>
+                <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="flex items-center gap-3 hover:text-white">
+                  <Phone className="h-4 w-4 text-[#F2B441]" />
+                  {contact.phone}
+                </a>
+              </li>
+              <li>
+                <a href={`mailto:${contact.email}`} className="flex items-center gap-3 hover:text-white">
+                  <Mail className="h-4 w-4 text-[#F2B441]" />
+                  {contact.email}
+                </a>
+              </li>
+            </ul>
+            <SocialIcons className="mt-8" />
+          </div>
+
+          <div className="grid grid-cols-2 gap-10 sm:grid-cols-3">
+            {footerLinks.map((group) => (
+              <div key={group.title}>
+                <p className="mb-5 text-xs font-bold uppercase tracking-[0.25em] text-[#F2B441]">{group.title}</p>
+                <ul className="space-y-3">
+                  {group.links.map((label) => (
+                    <li key={label}>
+                      <Link
+                        href="#"
+                        className="group inline-flex items-center gap-1 text-sm text-white/65 transition-colors hover:text-white"
+                      >
+                        {label}
+                        <ArrowUpRight className="h-3.5 w-3.5 -translate-x-1 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-20 flex flex-col gap-4 border-t border-white/10 pt-8 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between">
+          <p>© {year} TrackBuddy Adventures. All rights reserved.</p>
+          <p>Crafted for the trail · Dehradun, India</p>
+        </div>
+      </div>
+    </footer>
+  );
+}

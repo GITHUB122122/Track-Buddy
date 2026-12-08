@@ -1,0 +1,25 @@
+// Maps a section `type` from a destination config to the component that renders it.
+// To add a new section type: build the component in components/destinations/, import it here
+// and add an entry. Any destination can then use { type: "<your-type>", ... } in its sections.
+
+import PackageSection from "@/components/destinations/PackageSection";
+import GroupTravelBanner from "@/components/destinations/GroupTravelBanner";
+import TrustSection from "@/components/destinations/TrustSection";
+import WhyTrackBuddy from "@/components/destinations/WhyTrackBuddy";
+import DestinationQuickFacts from "@/components/destinations/DestinationQuickFacts";
+import ExperienceGrid from "@/components/destinations/ExperienceGrid";
+import FeaturedDestinations from "@/components/destinations/FeaturedDestinations";
+import SeasonExplorer from "@/components/destinations/SeasonExplorer";
+import DestinationFAQ from "@/components/destinations/DestinationFAQ";
+
+export const sectionRegistry = {
+  packages: (section) => <PackageSection section={section} />,
+  "group-banner": (section) => <GroupTravelBanner content={section} />,
+  trust: (section) => <TrustSection content={section} />,
+  features: (section) => <WhyTrackBuddy content={section} />,
+  "quick-facts": (section) => <DestinationQuickFacts content={section} />,
+  "experience-grid": (section) => <ExperienceGrid content={section} />,
+  "featured-grid": (section) => <FeaturedDestinations content={section} />,
+  seasons: (section) => <SeasonExplorer content={section} />,
+  faq: (section) => <DestinationFAQ content={section} />,
+};
