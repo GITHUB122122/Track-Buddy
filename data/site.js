@@ -68,7 +68,7 @@ export const navLinks = [
       {
         title: "India",
         links: [
-          { label: "Uttarakhand", href: "#destinations" },
+          { label: "Uttarakhand", href: "/destinations/uttarakhand" },
           { label: "Himachal", href: "#destinations" },
           { label: "Ladakh", href: "#destinations" },
           { label: "Sikkim", href: "#destinations" },
@@ -93,8 +93,8 @@ export const navLinks = [
     },
   },
   { label: "Experiences", href: "#experiences" },
-  { label: "Departures", href: "#departures" },
-  { label: "Journal", href: "#journal" },
+  { label: "About Us", href: "/about" },
+  { label: "Contact", href: "/contact" },
 ];
 
 export const tripCategories = ["All", "Treks", "Expeditions", "Weekend", "International"];
