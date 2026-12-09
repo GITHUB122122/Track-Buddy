@@ -21,7 +21,7 @@ export default function WhyTrackBuddy() {
           <div className="flex flex-col">
             <SectionHeading
               dark
-              eyebrow="Why TrackBuddy"
+              eyebrow="Why Tripophile"
               title="Planned like an expedition."
               accent="Felt like a friendship."
               text="We started as four trek leaders who were tired of crowded campsites and rushed itineraries. Today we still run every batch the same way: fewer people, better planning, more time to look up."
@@ -45,7 +45,7 @@ export default function WhyTrackBuddy() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="relative min-h-[280px] overflow-hidden rounded-3xl sm:col-span-2">
-              <Image src={images.hikers} alt="A TrackBuddy group on the trail" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
+              <Image src={images.hikers} alt="A Tripophile group on the trail" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0F2A24] via-[#0F2A24]/10 to-transparent" />
               <p className="absolute bottom-5 left-6 right-6 font-display text-xl leading-snug text-white italic sm:text-2xl">
                 “Fourteen trekkers. Two leaders. One unhurried trail.”

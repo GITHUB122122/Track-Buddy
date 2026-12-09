@@ -118,9 +118,9 @@ const uttarakhand = {
   name: "Uttarakhand",
 
   seo: {
-    title: "Explore Uttarakhand | Himalayan Treks and Tours | TrackBuddy",
+    title: "Explore Uttarakhand | Himalayan Treks and Tours | Tripophile",
     description:
-      "Discover Uttarakhand with TrackBuddy. Explore Himalayan treks, spiritual journeys, mountain retreats and unforgettable adventure experiences.",
+      "Discover Uttarakhand with Tripophile. Explore Himalayan treks, spiritual journeys, mountain retreats and unforgettable adventure experiences.",
   },
 
   hero: {
@@ -282,10 +282,10 @@ const uttarakhand = {
     {
       type: "features",
       id: "difference",
-      eyebrow: "The TrackBuddy Experience",
-      title: { lead: "The TrackBuddy ", highlight: "Difference", tail: "" },
+      eyebrow: "The Tripophile Experience",
+      title: { lead: "The Tripophile ", highlight: "Difference", tail: "" },
       description:
-        "Every journey is an opportunity to discover something extraordinary. TrackBuddy brings together thoughtfully planned itineraries, local knowledge and meaningful mountain experiences.",
+        "Every journey is an opportunity to discover something extraordinary. Tripophile brings together thoughtfully planned itineraries, local knowledge and meaningful mountain experiences.",
       cta: "Discover Our Story",
       features: [
         {
@@ -340,11 +340,11 @@ const uttarakhand = {
         },
         {
           question: "Are group trips available?",
-          answer: "Contact the TrackBuddy team to discuss available group travel options and suitable itineraries.",
+          answer: "Contact the Tripophile team to discuss available group travel options and suitable itineraries.",
         },
         {
           question: "Can I customize my travel itinerary?",
-          answer: "Contact the TrackBuddy team to confirm whether customization is available for your preferred destination and travel dates.",
+          answer: "Contact the Tripophile team to confirm whether customization is available for your preferred destination and travel dates.",
         },
         {
           question: "What happens if weather conditions affect my trip?",

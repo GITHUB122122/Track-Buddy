@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { ArrowDown, CalendarDays, Compass, MapPin, Mountain, Search, Star } from "lucide-react";
 import Button from "@/components/ui/Button";
+import CustomSelect from "@/components/ui/CustomSelect";
 import { images } from "@/data/site";
 
 const fields = [
@@ -23,7 +24,7 @@ const fields = [
     name: "style",
     label: "Trip style",
     icon: Compass,
-    options: ["All styles", "Treks", "Expeditions", "Weekend", "International"],
+    options: ["All Experiences", "Treks", "Destination Tours", "Family & Couple Trips"],
   },
 ];
 
@@ -53,7 +54,7 @@ export default function HeroSection() {
               <em className="font-normal italic text-[#F2B441]">maps go quiet.</em>
             </h1>
             <p className="mt-6 max-w-xl text-base leading-relaxed text-white/75 sm:text-lg">
-              Handpicked trails, certified leaders and groups capped at fourteen. Every TrackBuddy trek is planned
+              Handpicked trails, certified leaders and groups capped at fourteen. Every Tripophile trek is planned
               like an expedition, and feels like a trip with old friends.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-4">
@@ -102,29 +103,18 @@ export default function HeroSection() {
           onSubmit={onSubmit}
           className="grid gap-2 rounded-[28px] bg-white p-3 shadow-[0_40px_80px_-40px_rgba(15,42,36,0.55)] md:grid-cols-[1fr_1fr_1fr_auto] md:gap-0 md:rounded-full md:p-2"
         >
-          {fields.map(({ name, label, icon: Icon, options }, i) => (
-            <label
+          {fields.map(({ name, label, icon, options }, i) => (
+            <CustomSelect
               key={name}
-              className={`flex cursor-pointer items-center gap-3 rounded-2xl px-4 py-3 transition-colors hover:bg-[#F7F9F6] md:rounded-full md:px-6 ${
-                i > 0 ? "md:border-l md:border-[#0F2A24]/10" : ""
-              }`}
-            >
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#F7F9F6] text-[#0F2A24]">
-                <Icon className="h-4 w-4" />
-              </span>
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#0F2A24]/50">{label}</span>
-                <select
-                  value={values[name]}
-                  onChange={(e) => setValues((v) => ({ ...v, [name]: e.target.value }))}
-                  className="w-full cursor-pointer truncate bg-transparent text-sm font-semibold text-[#0F2A24] outline-none"
-                >
-                  {options.map((o) => (
-                    <option key={o}>{o}</option>
-                  ))}
-                </select>
-              </span>
-            </label>
+              name={name}
+              label={label}
+              icon={icon}
+              options={options}
+              value={values[name]}
+              onChange={(value) => setValues((v) => ({ ...v, [name]: value }))}
+              className={i > 0 ? "md:border-l md:border-[#0F2A24]/10" : ""}
+              triggerClassName="rounded-2xl px-4 py-3 transition-colors hover:bg-[#F7F9F6] md:rounded-full md:px-6"
+            />
           ))}
           <Button type="submit" variant="dark" size="lg" className="md:ml-2">
             <Search className="h-4 w-4" />

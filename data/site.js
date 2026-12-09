@@ -1,6 +1,6 @@
 // All site content lives here so copy, prices and images can be edited in one place.
 // NOTE: Trips, prices, stats, reviews and stories below are sample placeholder content
-// for the TrackBuddy brand — replace them with real data before going live.
+// for the Tripophile brand — replace them with real data before going live.
 
 const img = (id, w = 1600) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
@@ -38,20 +38,11 @@ export const navLinks = [
       {
         title: "By region",
         links: [
-          { label: "Uttarakhand", href: "#trips" },
+          { label: "Uttarakhand", href: "/treks/uttarakhand" },
           { label: "Himachal Pradesh", href: "#trips" },
           { label: "Kashmir", href: "#trips" },
           { label: "Ladakh & Spiti", href: "#trips" },
           { label: "Sikkim & Darjeeling", href: "#trips" },
-        ],
-      },
-      {
-        title: "By difficulty",
-        links: [
-          { label: "First timer friendly", href: "#trips" },
-          { label: "Moderate crossovers", href: "#trips" },
-          { label: "High altitude passes", href: "#trips" },
-          { label: "Expeditions", href: "#trips" },
         ],
       },
     ],
@@ -92,9 +83,9 @@ export const navLinks = [
       image: images.sharpPeak,
     },
   },
-  { label: "Experiences", href: "#experiences" },
   { label: "About Us", href: "/about" },
   { label: "Contact", href: "/contact" },
+  { label: "Blog", href: "/blog" },
 ];
 
 export const tripCategories = ["All", "Treks", "Expeditions", "Weekend", "International"];
@@ -381,12 +372,22 @@ export const footerLinks = [
     links: ["Winter treks", "Summer treks", "Weekend escapes", "Road expeditions", "International"],
   },
   {
-    title: "Company",
-    links: ["About us", "Our trek leaders", "Careers", "Partner with us", "Gift cards"],
+    title: "Discover More",
+    links: [
+      { label: "Our Trek Leaders", href: "/trek-leaders" },
+      { label: "FAQs", href: "/faq" },
+      { label: "Partner With Us", href: "/partner-with-us" },
+      { label: "Gift Cards", href: "/gift-cards" },
+    ],
   },
   {
     title: "Support",
-    links: ["FAQs", "Cancellation policy", "Refund policy", "Terms & conditions", "Privacy policy"],
+    links: [
+      { label: "Cancellation Policy", href: "/cancellation-policy" },
+      { label: "Refund Policy", href: "/refund-policy" },
+      { label: "Terms & Conditions", href: "/terms-and-conditions" },
+      { label: "Privacy Policy", href: "/privacy-policy" },
+    ],
   },
 ];
 

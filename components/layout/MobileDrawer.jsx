@@ -7,7 +7,7 @@ import Logo from "@/components/ui/Logo";
 import Button from "@/components/ui/Button";
 import { navLinks, contact } from "@/data/site";
 
-export default function MobileDrawer({ open, onClose }) {
+export default function MobileDrawer({ open, onClose, onBuildTrip }) {
   const [expanded, setExpanded] = useState(null);
 
   useEffect(() => {
@@ -106,8 +106,8 @@ export default function MobileDrawer({ open, onClose }) {
         </nav>
 
         <div className="space-y-4 border-t border-white/10 px-6 py-6">
-          <Button href="#plan" onClick={onClose} className="w-full">
-            Plan my trek
+          <Button type="button" onClick={onBuildTrip} className="w-full" aria-haspopup="dialog">
+            Build My Trip
           </Button>
           <div className="flex flex-col gap-2 text-sm text-white/70">
             <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="flex items-center gap-2 hover:text-white">

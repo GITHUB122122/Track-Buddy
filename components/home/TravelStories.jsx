@@ -11,7 +11,7 @@ export default function TravelStories() {
     <section id="journal" className="scroll-mt-24 py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <SectionHeading
-          eyebrow="The TrackBuddy journal"
+          eyebrow="The Tripophile journal"
           title="Read before"
           accent="you lace up."
           text="Training plans, packing lists and honest notes from our trek leaders."

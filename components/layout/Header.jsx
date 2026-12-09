@@ -7,11 +7,14 @@ import Logo from "@/components/ui/Logo";
 import Button from "@/components/ui/Button";
 import Dropdown from "@/components/layout/Dropdown";
 import MobileDrawer from "@/components/layout/MobileDrawer";
+import TripPlanner from "@/components/trip-planner/TripPlanner";
+import { tripPlanner } from "@/data/tripPlanner";
 import { navLinks, contact } from "@/data/site";
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [plannerOpen, setPlannerOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -64,8 +67,8 @@ export default function Header() {
               {contact.phone}
             </a>
             <div className="hidden sm:block">
-              <Button href="#plan" size="sm" className="whitespace-nowrap">
-                Plan my trek
+              <Button type="button" size="sm" className="whitespace-nowrap" aria-haspopup="dialog" onClick={() => setPlannerOpen(true)}>
+                Build My Trip
               </Button>
             </div>
             <button
@@ -81,7 +84,16 @@ export default function Header() {
         </div>
       </header>
 
-      <MobileDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
+      <MobileDrawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        onBuildTrip={() => {
+          setDrawerOpen(false);
+          setPlannerOpen(true);
+        }}
+      />
+      {/* Rendered outside <header>: its backdrop blur would otherwise trap a fixed overlay. */}
+      <TripPlanner open={plannerOpen} onClose={() => setPlannerOpen(false)} config={tripPlanner} />
     </>
   );
 }

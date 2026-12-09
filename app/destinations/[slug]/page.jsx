@@ -14,7 +14,7 @@ export async function generateMetadata({ params }) {
   const destination = getDestination(slug);
   if (!destination) return {};
   return {
-    title: destination.seo?.title ?? `Explore ${destination.name} | TrackBuddy`,
+    title: destination.seo?.title ?? `Explore ${destination.name} | Tripophile`,
     description: destination.seo?.description,
   };
 }
