@@ -1,0 +1,16 @@
+/* Admin-only keyframes (used through Tailwind arbitrary animate-[...] classes). Imported by app/admin/layout.jsx. */
+@keyframes admin-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes admin-pop {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes admin-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [class*="animate-[admin-"] { animation: none !important; }
+}

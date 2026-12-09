@@ -71,7 +71,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-20 flex flex-col gap-4 border-t border-white/10 pt-8 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-20 flex flex-col items-center gap-4 border-t border-white/10 pt-8 text-center text-xs text-white/45 sm:flex-row sm:justify-between sm:text-left">
           <p>© {year} Tripophile Adventures. All rights reserved.</p>
           <p>Crafted for the trail · Dehradun, India</p>
         </div>
