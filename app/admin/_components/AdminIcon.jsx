@@ -1,0 +1,9 @@
+import { Images, Inbox, LayoutDashboard, MapPinned, Mountain, Newspaper, Settings, Star, Users } from "lucide-react";
+
+const icons = { Images, Inbox, LayoutDashboard, MapPinned, Mountain, Newspaper, Settings, Star, Users };
+
+/** Renders a lucide icon by name (names used in _data/navigation.js). */
+export default function AdminIcon({ name, ...props }) {
+  const Icon = icons[name];
+  return Icon ? <Icon aria-hidden="true" {...props} /> : null;
+}

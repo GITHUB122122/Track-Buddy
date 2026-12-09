@@ -8,6 +8,8 @@ import Button from "@/components/ui/Button";
 import Dropdown from "@/components/layout/Dropdown";
 import MobileDrawer from "@/components/layout/MobileDrawer";
 import TripPlanner from "@/components/trip-planner/TripPlanner";
+import AuthModal from "@/components/auth/AuthModal";
+import useCustomerSession from "@/components/auth/useCustomerSession";
 import { tripPlanner } from "@/data/tripPlanner";
 import { navLinks, contact } from "@/data/site";
 
@@ -15,6 +17,11 @@ export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [plannerOpen, setPlannerOpen] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
+  const { user, signedIn } = useCustomerSession();
+
+  // Build My Trip needs a signed in customer; everyone else is asked to sign in first.
+  const buildTrip = () => (user ? setPlannerOpen(true) : setAuthOpen(true));
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -67,7 +74,7 @@ export default function Header() {
               {contact.phone}
             </a>
             <div className="hidden sm:block">
-              <Button type="button" size="sm" className="whitespace-nowrap" aria-haspopup="dialog" onClick={() => setPlannerOpen(true)}>
+              <Button type="button" size="sm" className="whitespace-nowrap" aria-haspopup="dialog" onClick={buildTrip}>
                 Build My Trip
               </Button>
             </div>
@@ -89,10 +96,19 @@ export default function Header() {
         onClose={() => setDrawerOpen(false)}
         onBuildTrip={() => {
           setDrawerOpen(false);
-          setPlannerOpen(true);
+          buildTrip();
         }}
       />
       {/* Rendered outside <header>: its backdrop blur would otherwise trap a fixed overlay. */}
+      <AuthModal
+        open={authOpen}
+        onClose={() => setAuthOpen(false)}
+        onAuthenticated={(customer) => {
+          signedIn(customer);
+          setAuthOpen(false);
+          setPlannerOpen(true);
+        }}
+      />
       <TripPlanner open={plannerOpen} onClose={() => setPlannerOpen(false)} config={tripPlanner} />
     </>
   );
