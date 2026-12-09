@@ -6,9 +6,9 @@ import ContactCTA from "@/components/contact/ContactCTA";
 import { contactCta, contactHero, contactInfo, contactMethods, enquiryForm } from "@/data/contact";
 
 export const metadata = {
-  title: "Contact Us | TrackBuddy",
+  title: "Contact Us | Tripophile",
   description:
-    "Get in touch with TrackBuddy to discuss Himalayan treks, destination tours, group travel and your next adventure.",
+    "Get in touch with Tripophile to discuss Himalayan treks, destination tours, group travel and your next adventure.",
 };
 
 export default function ContactPage() {

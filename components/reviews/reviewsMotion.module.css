@@ -1,0 +1,21 @@
+/* Hero background settle: the photo eases from 1.04 to 1 once on load.
+   Text reveals use the global animate-fade-up utility. */
+
+.backdrop {
+  animation: reviews-hero-settle 1200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes reviews-hero-settle {
+  from {
+    transform: scale(1.04);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop {
+    animation: none;
+  }
+}

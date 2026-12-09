@@ -19,7 +19,7 @@ const manrope = Poppins({
 });
 
 export const metadata = {
-  title: "TrackBuddy, small group Himalayan treks & adventures",
+  title: "Tripophile, small group Himalayan treks & adventures",
   description:
     "Handpicked Himalayan treks, snow expeditions and road trips with certified leaders and groups capped at fourteen.",
 };

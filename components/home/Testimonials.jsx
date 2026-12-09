@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, Quote, Star } from "lucide-react";
+import Button from "@/components/ui/Button";
 import { images, testimonials } from "@/data/site";
 
 export default function Testimonials() {
@@ -35,6 +36,16 @@ export default function Testimonials() {
     >
       <Image src={images.starryPeaks} alt="" fill sizes="100vw" className="object-cover opacity-25" />
       <div className="absolute inset-0 bg-gradient-to-b from-[#0B1412] via-[#0B1412]/70 to-[#0B1412]" />
+
+      <div className="relative mx-auto mb-14 flex max-w-7xl flex-col items-start gap-6 px-5 sm:px-8 md:flex-row md:items-end md:justify-between lg:mb-16">
+        <h2 className="max-w-2xl font-display lg:max-w-none text-4xl leading-[1.05] font-bold tracking-tight text-white sm:text-5xl lg:text-[3.5rem]">
+          What our travelers <em className="font-normal italic text-[#F2B441]">are saying.</em>
+        </h2>
+        <Button href="/reviews" size="lg" className="shrink-0">
+          Read All Reviews
+          <ArrowRight aria-hidden="true" className="h-4 w-4" />
+        </Button>
+      </div>
 
       <div className="relative mx-auto grid max-w-7xl gap-14 px-5 sm:px-8 lg:grid-cols-[1fr_2fr] lg:gap-20">
         <div>

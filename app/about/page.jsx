@@ -8,9 +8,9 @@ import AboutCTA from "@/components/about/AboutCTA";
 import { aboutCta, aboutGallery, aboutHero, coreValues, missionVision, ourStory, travelPhilosophy } from "@/data/about";
 
 export const metadata = {
-  title: "About Us | The TrackBuddy Story",
+  title: "About Us | The Tripophile Story",
   description:
-    "Discover the story, values and travel philosophy behind TrackBuddy and our approach to meaningful Himalayan adventures.",
+    "Discover the story, values and travel philosophy behind Tripophile and our approach to meaningful Himalayan adventures.",
 };
 
 export default function AboutPage() {

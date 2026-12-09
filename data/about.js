@@ -4,8 +4,8 @@
 // No founders, dates, statistics, awards, certifications or partnerships are stated on purpose.
 //
 // IMAGES: reused from the existing project photo library in data/site.js. They are illustrative
-// photographs, not verified TrackBuddy trips, customers or staff, and the alt text avoids naming
-// specific locations. To use real TrackBuddy photos, add them to public/images/about/ and point
+// photographs, not verified Tripophile trips, customers or staff, and the alt text avoids naming
+// specific locations. To use real Tripophile photos, add them to public/images/about/ and point
 // the entries below at them, e.g. { src: "/images/about/story.webp", alt: "..." }.
 
 import { images } from "@/data/site";
@@ -25,7 +25,7 @@ const photos = {
 };
 
 export const aboutHero = {
-  label: "The TrackBuddy story",
+  label: "The Tripophile story",
   heading: "More than mountains.",
   accent: "More than a journey.",
   description:
@@ -39,7 +39,7 @@ export const ourStory = {
   accent: "for the mountains.",
   paragraphs: [
     "We believe travel is about more than reaching a destination. It is about the people you meet, the moments you experience and the memories you carry home.",
-    "TrackBuddy is built around a simple idea: mountain adventures should feel personal, thoughtfully planned and connected to the places we explore.",
+    "Tripophile is built around a simple idea: mountain adventures should feel personal, thoughtfully planned and connected to the places we explore.",
     "Our approach brings together small group experiences, local knowledge and a genuine appreciation for the outdoors. From quiet mountain trails to beautiful valleys and cultural journeys, every experience is an opportunity to discover something extraordinary.",
     "We want every journey to leave travelers with more than photographs. We want it to leave them with meaningful memories and a deeper appreciation for the world around them.",
   ],

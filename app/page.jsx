@@ -1,5 +1,7 @@
 import HeroSection from "@/components/home/HeroSection";
+import BrandStats from "@/components/home/BrandStats";
 import TrailMarquee from "@/components/home/TrailMarquee";
+import { brandStats } from "@/data/brandStats";
 import FeaturedTrips from "@/components/home/FeaturedTrips";
 import WhyTrackBuddy from "@/components/home/WhyTrackBuddy";
 import PopularDestinations from "@/components/home/PopularDestinations";
@@ -13,6 +15,7 @@ export default function HomePage() {
   return (
     <>
       <HeroSection />
+      <BrandStats stats={brandStats} />
       <TrailMarquee />
       <FeaturedTrips />
       <WhyTrackBuddy />

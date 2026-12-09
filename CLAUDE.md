@@ -13,3 +13,14 @@
 - Do not install unnecessary dependencies.
 - Make only the changes explicitly requested.
 - Report all created, modified and deleted files after every task.
+
+## Token Efficiency
+
+- Inspect only files relevant to the current task.
+- Reuse existing components, styles and utilities.
+- Avoid unnecessary code generation and refactoring.
+- Do not repeatedly explain existing architecture.
+- Prefer minimal, targeted modifications.
+- Run relevant verification checks.
+- Keep completion reports concise.
+- Report modified files, test results and unresolved issues.

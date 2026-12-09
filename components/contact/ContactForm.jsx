@@ -1,9 +1,10 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { ArrowRight, ChevronDown, Info } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { submitEnquiry } from "@/components/contact/submitEnquiry";
+import { TRIP_ENQUIRY_EVENT, takeTripEnquiry } from "@/utils/tripEnquiry";
 
 const EMPTY = { name: "", email: "", phone: "", interest: "", destination: "", message: "" };
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -30,6 +31,17 @@ export default function ContactForm({ content }) {
   const [status, setStatus] = useState(null); // null | "submitting" | "not-connected" | "error"
 
   const id = (name) => `${uid}-${name}`;
+
+  // Prefill the message from the Build My Trip planner, on arrival or when already on this page.
+  useEffect(() => {
+    const prefill = () => {
+      const message = takeTripEnquiry();
+      if (message) setValues((v) => ({ ...v, message }));
+    };
+    prefill();
+    window.addEventListener(TRIP_ENQUIRY_EVENT, prefill);
+    return () => window.removeEventListener(TRIP_ENQUIRY_EVENT, prefill);
+  }, []);
 
   const update = (name) => (e) => {
     const next = { ...values, [name]: e.target.value };

@@ -14,7 +14,7 @@ export default function Footer() {
         aria-hidden="true"
         className="pointer-events-none absolute -bottom-4 left-1/2 -translate-x-1/2 select-none whitespace-nowrap font-display text-[15vw] leading-none font-semibold text-white/[0.03]"
       >
-        TrackBuddy
+        Tripophile
       </p>
 
       <div className="relative mx-auto max-w-7xl px-5 pt-20 pb-10 sm:px-8 lg:pt-28">
@@ -50,17 +50,21 @@ export default function Footer() {
               <div key={group.title}>
                 <p className="mb-5 text-xs font-bold uppercase tracking-[0.25em] text-[#F2B441]">{group.title}</p>
                 <ul className="space-y-3">
-                  {group.links.map((label) => (
-                    <li key={label}>
-                      <Link
-                        href="#"
-                        className="group inline-flex items-center gap-1 text-sm text-white/65 transition-colors hover:text-white"
-                      >
-                        {label}
-                        <ArrowUpRight className="h-3.5 w-3.5 -translate-x-1 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100" />
-                      </Link>
-                    </li>
-                  ))}
+                  {group.links.map((link) => {
+                    // A link is either a plain label (no page yet) or { label, href }.
+                    const { label, href = "#" } = typeof link === "string" ? { label: link } : link;
+                    return (
+                      <li key={label}>
+                        <Link
+                          href={href}
+                          className="group inline-flex items-center gap-1 text-sm text-white/65 transition-colors hover:text-white"
+                        >
+                          {label}
+                          <ArrowUpRight className="h-3.5 w-3.5 -translate-x-1 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100" />
+                        </Link>
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             ))}
@@ -68,7 +72,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-20 flex flex-col gap-4 border-t border-white/10 pt-8 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {year} TrackBuddy Adventures. All rights reserved.</p>
+          <p>© {year} Tripophile Adventures. All rights reserved.</p>
           <p>Crafted for the trail · Dehradun, India</p>
         </div>
       </div>

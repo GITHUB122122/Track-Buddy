@@ -1,0 +1,22 @@
+/* Background settle for the trekking hero: the photo eases from 1.04 to 1 once on load.
+   Text reveals use the global animate-fade-up utility, which globals.css already shortens
+   for reduced motion. */
+
+.backdrop {
+  animation: trek-hero-settle 1200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes trek-hero-settle {
+  from {
+    transform: scale(1.04);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop {
+    animation: none;
+  }
+}
