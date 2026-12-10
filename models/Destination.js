@@ -1,0 +1,42 @@
+import mongoose from "mongoose";
+import { ImageSchema, PUBLISH_STATUSES, modelFor, modelOptions, rowSchema } from "./shared.js";
+
+// Destination page. Editor fields (destinationEditor) build the hero, quick facts, seasons,
+// attractions, experiences, FAQs, overview, gallery and extra sections. `layout` keeps the section
+// order of the page and the sections the editor does not manage (packages, trust, features...),
+// imported unchanged from the static site so the existing page structure is preserved.
+const imageRow = (fields) => rowSchema({ ...fields, image: { type: ImageSchema, default: null } });
+
+const destinationSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, trim: true, maxlength: 200 },
+    slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    region: { type: String, default: "" },
+    location: { type: String, default: "" },
+    heroImage: { type: ImageSchema, default: null },
+    gallery: { type: [ImageSchema], default: [] },
+    heroHeading: { type: String, default: "" },
+    heroAccent: { type: String, default: "" },
+    heroCta: { type: String, default: "" },
+    heroSubtitle: { type: String, default: "" },
+    heroPrice: { type: Number, default: null },
+    heroOriginalPrice: { type: Number, default: null },
+    summary: { type: String, default: "" },
+    introduction: { type: String, default: "" },
+    quickFacts: { type: [rowSchema({ icon: String, label: String, value: String })], default: [] },
+    seasons: { type: [imageRow({ name: String, months: String, text: String })], default: [] },
+    attractions: { type: [imageRow({ title: String, text: String })], default: [] },
+    experiences: { type: [imageRow({ title: String, text: String })], default: [] },
+    faqs: { type: [rowSchema({ question: String, answer: String })], default: [] },
+    customSections: { type: [rowSchema({ heading: String, body: String })], default: [] },
+    // Imported page structure: hero slides, section order and unmanaged sections (see lib/content/destinations.js).
+    layout: { type: mongoose.Schema.Types.Mixed, default: null },
+    seo: { type: mongoose.Schema.Types.Mixed, default: null },
+    status: { type: String, enum: PUBLISH_STATUSES, default: "Draft", index: true },
+    sample: { type: String, default: null },
+    importKey: { type: String, unique: true, sparse: true },
+  },
+  modelOptions()
+);
+
+export default modelFor("Destination", destinationSchema);

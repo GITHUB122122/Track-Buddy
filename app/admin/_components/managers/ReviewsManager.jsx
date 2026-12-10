@@ -11,18 +11,11 @@ import RowActions from "@/app/admin/_components/table/RowActions";
 import { SampleChip } from "@/app/admin/_components/table/DataTable";
 import { UpdatedCell } from "@/app/admin/_components/content/ContentListPage";
 import { usePreview, viewAction } from "@/app/admin/_components/content/usePreview";
-import { sortLatest, TEMPORARY_NOTE, useAdminStore } from "@/app/admin/_lib/AdminStore";
+import { sortLatest, useAdminStore } from "@/app/admin/_lib/AdminStore";
 
-export const reviewStatuses = ["Pending", "Approved", "Rejected"];
+import { reviewFields as fields, reviewStatuses } from "@/app/admin/_data/formSchemas";
 
-const fields = [
-  { name: "author", label: "Reviewer name", type: "text", required: true },
-  { name: "trip", label: "Trip or trek", type: "text", placeholder: "e.g. Kedarkantha Trek" },
-  { name: "rating", label: "Rating", type: "select", options: ["5", "4", "3", "2", "1"] },
-  { name: "date", label: "Review date", type: "date" },
-  { name: "text", label: "Review", type: "textarea", required: true },
-  { name: "status", label: "Status", type: "select", options: reviewStatuses, required: true },
-];
+export { reviewStatuses };
 
 export function Rating({ value }) {
   if (!value) return <span className="text-xs text-[#0F2A24]/40">No rating</span>;
@@ -64,9 +57,13 @@ export default function ReviewsManager() {
   const [pendingDelete, setPendingDelete] = useState(null);
   const items = useMemo(() => sortLatest(data.reviews), [data.reviews]);
 
-  const setStatus = (review, status) => {
-    update("reviews", review.id, { status });
-    notify(`Review by ${review.author} ${status.toLowerCase()}. ${TEMPORARY_NOTE}`);
+  const setStatus = async (review, status) => {
+    try {
+      await update("reviews", review.id, { status });
+      notify(`Review by ${review.author} ${status.toLowerCase()}.${status === "Approved" ? " It is shown on the website now." : ""}`);
+    } catch (err) {
+      notify(err.message, "error");
+    }
   };
 
   const columns = [
@@ -117,11 +114,16 @@ export default function ReviewsManager() {
         fields={fields}
         initialValues={form?.item ?? { status: "Pending" }}
         submitLabel={form?.item ? "Save changes" : "Add review"}
-        onSubmit={(values) => {
-          if (form.item) update("reviews", form.item.id, values);
-          else create("reviews", values);
-          notify(`${form.item ? "Review updated" : "Review added"}. ${TEMPORARY_NOTE}`);
-          setForm(null);
+        onSubmit={async (values) => {
+          try {
+            if (form.item) await update("reviews", form.item.id, values);
+            else await create("reviews", values);
+            notify(form.item ? "Review updated." : "Review added.");
+            setForm(null);
+          } catch (err) {
+            notify(err.message, "error");
+            return { fieldErrors: err.fieldErrors };
+          }
         }}
       />
 
@@ -130,10 +132,15 @@ export default function ReviewsManager() {
         title="Delete review?"
         itemName={pendingDelete && `the review by ${pendingDelete.author}`}
         onClose={() => setPendingDelete(null)}
-        onConfirm={() => {
-          remove("reviews", pendingDelete.id);
-          notify(`Review by ${pendingDelete.author} deleted. ${TEMPORARY_NOTE}`);
-          setPendingDelete(null);
+        message="It is permanently deleted and removed from the website."
+        onConfirm={async () => {
+          try {
+            await remove("reviews", pendingDelete.id);
+            notify(`Review by ${pendingDelete.author} deleted.`);
+            setPendingDelete(null);
+          } catch (err) {
+            notify(err.message, "error");
+          }
         }}
       />
       {previewNode}

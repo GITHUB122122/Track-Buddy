@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import HeroSection from "@/components/home/HeroSection";
 import BrandStats from "@/components/home/BrandStats";
 import TrailMarquee from "@/components/home/TrailMarquee";
@@ -10,8 +11,11 @@ import UpcomingDepartures from "@/components/home/UpcomingDepartures";
 import Testimonials from "@/components/home/Testimonials";
 import TravelStories from "@/components/home/TravelStories";
 import CTASection from "@/components/home/CTASection";
+import { getApprovedReviews } from "@/lib/content/public";
 
-export default function HomePage() {
+export default async function HomePage() {
+  await connection(); // testimonials are the approved reviews in MongoDB
+  const testimonials = (await getApprovedReviews()).slice(0, 6).map((r) => ({ name: r.author, quote: r.text, trip: r.trip }));
   return (
     <>
       <HeroSection />
@@ -22,7 +26,7 @@ export default function HomePage() {
       <PopularDestinations />
       <AdventureExperiences />
       <UpcomingDepartures />
-      <Testimonials />
+      <Testimonials items={testimonials} />
       <TravelStories />
       <CTASection />
     </>

@@ -29,7 +29,8 @@ export const contactHero = {
   imageAlt: "Snow peaks rising above the clouds",
 };
 
-export const contactMethods = [
+/** Contact cards for the given details (the admin Settings values; see app/contact/page.jsx). */
+export const buildContactMethods = (contactDetails) => [
   {
     icon: "Phone",
     title: "Give us a call",
@@ -49,11 +50,11 @@ export const contactMethods = [
     title: "Let's chat",
     text: "Connect with our team for travel enquiries.",
     detail: "WhatsApp",
-    href: contactDetails.whatsapp ? `https://wa.me/${contactDetails.whatsapp}` : null, // no link until a number exists
+    href: contactDetails.whatsapp ? `https://wa.me/${String(contactDetails.whatsapp).replace(/\D/g, "")}` : null, // no link until a number exists
   },
 ];
 
-export const contactInfo = {
+export const buildContactInfo = (contactDetails) => ({
   eyebrow: "Get in touch",
   title: "Let's plan something",
   accent: "extraordinary.",
@@ -69,7 +70,11 @@ export const contactInfo = {
     { icon: "MapPin", label: "Office location", value: contactDetails.address ?? PLACEHOLDER, href: null },
     { icon: "Clock", label: "Working hours", value: contactDetails.hours ?? PLACEHOLDER, href: null },
   ],
-};
+});
+
+// Defaults from this file, used when no settings are stored.
+export const contactMethods = buildContactMethods(contactDetails);
+export const contactInfo = buildContactInfo(contactDetails);
 
 export const enquiryForm = {
   heading: "Send us a message",

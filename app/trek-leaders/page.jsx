@@ -2,15 +2,19 @@ import AboutHeading from "@/components/about/AboutHeading";
 import SupportHero from "@/components/support/SupportHero";
 import FeatureGrid from "@/components/support/FeatureGrid";
 import TeamSection from "@/components/support/TeamSection";
+import { connection } from "next/server";
 import { trekLeaders } from "@/data/support";
+import { getActiveTeam } from "@/lib/content/public";
 
 export const metadata = {
   title: "Our Trek Leaders | Tripophile",
   description: "Meet the people behind Tripophile journeys and learn why knowledgeable, well prepared trek leaders matter in the mountains.",
 };
 
-export default function TrekLeadersPage() {
-  const { hero, intro, teamHeading, team, emptyState } = trekLeaders;
+export default async function TrekLeadersPage() {
+  await connection();
+  const { hero, intro, teamHeading, emptyState } = trekLeaders;
+  const team = await getActiveTeam(); // active profiles, in the order set in the admin
   return (
     <>
       <SupportHero content={hero} />

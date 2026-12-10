@@ -13,7 +13,8 @@ import { today } from "@/app/admin/_components/format";
  * Full-page, schema driven content editor (schemas in _data/editorSchemas.js) used for adding and
  * editing treks, destinations and blogs. Section navigation, validation, Save Draft, Preview and
  * Publish. The editor stays mounted (hidden) while previewing, so text, images and scroll position
- * survive the round trip. Saving is delegated to `onSave(values, status)`.
+ * survive the round trip. Saving is delegated to async `onSave(values, status)`, which returns the
+ * saved item, { fieldErrors } from the server, or null when it failed.
  */
 export default function ContentEditor({ schema, title, backHref, backLabel, publishLabel, previewType, singular, initial, savedStatus, onSave }) {
   const [values, setValues] = useState(initial);
@@ -25,6 +26,7 @@ export default function ContentEditor({ schema, title, backHref, backLabel, publ
   const [dirty, setDirty] = useState(false);
   const [previewing, setPreviewing] = useState(false);
   const [errorSummary, setErrorSummary] = useState(false);
+  const [saving, setSaving] = useState(null); // null | "Draft" | "Published"
   const scrollY = useRef(0);
   const summaryRef = useRef(null);
 
@@ -34,7 +36,7 @@ export default function ContentEditor({ schema, title, backHref, backLabel, publ
   const status = dirty
     ? { tone: "dirty", label: "Unsaved changes" }
     : savedStatus
-      ? { tone: savedStatus === "Published" ? "ready" : "draft", label: `${savedStatus} (this session)` }
+      ? { tone: savedStatus === "Published" ? "ready" : "draft", label: savedStatus === "Published" ? "Published" : "Draft saved" }
       : { tone: "new", label: "New, not saved" };
 
   // Warn before closing the tab with unsaved work.
@@ -77,12 +79,23 @@ export default function ContentEditor({ schema, title, backHref, backLabel, publ
     wrap?.querySelector("input:not([type=file]), textarea, select, [contenteditable]")?.focus({ preventScroll: true });
   };
 
-  const save = (nextStatus) => {
+  const save = async (nextStatus) => {
+    if (saving) return;
     const next = { ...values, status: nextStatus };
     if (nextStatus === "Published" && "publicationDate" in values && !values.publicationDate) next.publicationDate = today();
-    setValues(next);
+    setSaving(nextStatus);
+    const result = await onSave(next, nextStatus);
+    setSaving(null);
+    if (result?.fieldErrors) {
+      setErrors(result.fieldErrors);
+      setErrorSummary(true);
+      requestAnimationFrame(() => summaryRef.current?.focus());
+      return;
+    }
+    if (!result) return; // failed: keep the changes and the "Unsaved changes" state
+    // Keep editing the saved version (the server may have filled in or cleaned some values).
+    setValues((current) => ({ ...current, ...Object.fromEntries(Object.keys(current).map((k) => [k, k in result ? result[k] : current[k]])) }));
     setDirty(false);
-    onSave(next, nextStatus);
   };
 
   const saveDraft = () => {
@@ -143,6 +156,7 @@ export default function ContentEditor({ schema, title, backHref, backLabel, publ
           onPreview={openPreview}
           onPublish={publish}
           publishLabel={publishLabel}
+          saving={saving}
         />
 
         <p className="mb-5 max-w-3xl text-sm text-[#0F2A24]/60">

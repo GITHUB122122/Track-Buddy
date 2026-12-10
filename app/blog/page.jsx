@@ -1,7 +1,10 @@
+import { connection } from "next/server";
 import BlogHero from "@/components/blog/BlogHero";
 import BlogGrid from "@/components/blog/BlogGrid";
 import AboutHeading from "@/components/about/AboutHeading";
-import { blogCategories, blogListing, orderedArticles } from "@/data/blog";
+import { blogCategories, blogListing } from "@/data/blog";
+import { getPublishedArticles } from "@/lib/content/public";
+import { toCard } from "@/lib/content/blogView";
 
 export const metadata = {
   title: "Travel Journal | Tripophile",
@@ -9,19 +12,11 @@ export const metadata = {
     "Travel stories, destination guides and mountain travel tips from the Tripophile journal.",
 };
 
-// Only the fields a card needs are sent to the browser, not the full article text.
-const cards = orderedArticles.map(({ slug, title, category, excerpt, coverImage, publicationDate, readingTime }) => ({
-  slug,
-  title,
-  category,
-  excerpt,
-  coverImage,
-  publicationDate,
-  readingTime,
-}));
-
-export default function BlogPage() {
+export default async function BlogPage() {
+  await connection(); // published articles come from MongoDB on each visit (cached until an admin change)
   const { hero, intro, emptyState } = blogListing;
+  // Only the fields a card needs are sent to the browser, not the full article text.
+  const cards = (await getPublishedArticles()).map(toCard);
 
   return (
     <>

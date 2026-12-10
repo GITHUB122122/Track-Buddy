@@ -42,7 +42,7 @@ export default function TrekCard({ trek, categoryLabel }) {
         {trek.description && <p className="mt-2 text-[13px] leading-relaxed text-white/65">{trek.description}</p>}
         <p className="mt-3 flex items-center gap-1.5 text-[13px] text-white/75">
           <Clock aria-hidden="true" className="h-4 w-4 shrink-0 text-[#F2B441]" />
-          {formatDuration(trek.days, trek.nights)}
+          {trek.days && trek.nights != null ? formatDuration(trek.days, trek.nights) : trek.duration}
         </p>
 
         <div className="mt-auto pt-4">

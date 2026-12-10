@@ -116,7 +116,7 @@ export default function ManagementList({
 
       <p className="mt-3 flex items-start gap-1.5 text-xs text-[#0F2A24]/50">
         <Info aria-hidden="true" className="mt-px h-3.5 w-3.5 shrink-0" />
-        {note ?? "Changes made here are temporary: they last until this tab is refreshed and are not saved to a database or shown on the public website yet."}
+        {note ?? "Changes are saved to the database. Published content appears on the website on the next page visit."}
       </p>
     </>
   );

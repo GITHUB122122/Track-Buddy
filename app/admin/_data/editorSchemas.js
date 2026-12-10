@@ -49,7 +49,7 @@ export const trekEditor = {
         { type: "text", name: "location", label: "Location", placeholder: "e.g. Sankri, Uttarkashi", half: true },
         { type: "number", name: "price", label: "Price per person (₹)", required: true, half: true },
         { type: "text", name: "duration", label: "Duration", placeholder: "e.g. 6 days, 5 nights", required: true, half: true },
-        { type: "select", name: "difficulty", label: "Difficulty", options: ["Easy", "Easy to moderate", "Moderate", "Moderate to difficult", "Difficult"], required: true, half: true },
+        { type: "select", name: "difficulty", label: "Difficulty", options: ["Easy", "Easy to moderate", "Moderate", "Moderate to difficult", "Difficult"], emptyLabel: "Not specified", half: true, help: "Optional. Leave as Not specified to hide the difficulty on the website." },
         { type: "text", name: "altitude", label: "Maximum altitude", placeholder: "e.g. 12,500 ft", half: true },
         { type: "text", name: "season", label: "Best season", placeholder: "e.g. December to April", half: true },
       ],

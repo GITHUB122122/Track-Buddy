@@ -9,12 +9,12 @@ import ManagementList from "@/app/admin/_components/table/ManagementList";
 import RowActions from "@/app/admin/_components/table/RowActions";
 import { TitleCell } from "@/app/admin/_components/table/DataTable";
 import { usePreview, viewAction } from "@/app/admin/_components/content/usePreview";
-import { activityOf, sortLatest, TEMPORARY_NOTE, useAdminStore } from "@/app/admin/_lib/AdminStore";
+import { activityOf, sortLatest, useAdminStore } from "@/app/admin/_lib/AdminStore";
 import { contentTypes, labelOf } from "@/app/admin/_data/contentTypes";
 import { formatDate } from "@/app/admin/_components/format";
-import { htmlToText } from "@/app/admin/_lib/sanitizeHtml";
+import { htmlToText } from "@/lib/content/richText";
 
-/** Date of the last local change or the content's own date; original site content has none. */
+/** Date of the last change. */
 export function UpdatedCell({ item }) {
   const at = activityOf(item);
   return at ? <span className="whitespace-nowrap">{formatDate(at.slice(0, 10))}</span> : <span className="text-xs text-[#0F2A24]/40">Site content</span>;
@@ -76,12 +76,16 @@ export default function ContentListPage({ typeKey }) {
         open={!!pendingDelete}
         title={`Delete ${type.singular}?`}
         itemName={pendingDelete && titleOf(pendingDelete)}
-        message="It is removed from the admin for this session. The public website is not changed."
+        message="It is permanently deleted and removed from the website. Images stay in the media library."
         onClose={() => setPendingDelete(null)}
-        onConfirm={() => {
-          remove(type.collection, pendingDelete.id);
-          notify(`${titleOf(pendingDelete)} deleted. ${TEMPORARY_NOTE}`);
-          setPendingDelete(null);
+        onConfirm={async () => {
+          try {
+            await remove(type.collection, pendingDelete.id);
+            notify(`${titleOf(pendingDelete)} deleted.`);
+            setPendingDelete(null);
+          } catch (err) {
+            notify(err.message, "error");
+          }
         }}
       />
       {previewNode}

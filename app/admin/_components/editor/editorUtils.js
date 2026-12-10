@@ -49,20 +49,14 @@ export const isEmpty = (field, value) => {
 };
 
 /**
- * Image files picked by the user become local object URLs, never uploaded anywhere. They are not
- * revoked, because saved items in the shared admin store keep pointing at them for the session;
- * the browser releases them when the tab closes. A future upload API will return real URLs.
+ * Images are uploaded to the media library (MongoDB GridFS) as soon as they are picked, and content
+ * stores the permanent /api/media/<id> address, never a temporary browser URL.
  */
 export const ACCEPTED_IMAGES = "image/jpeg,image/png,image/webp,image/avif,image/gif";
 export const MAX_IMAGE_MB = 15;
 
-export const fileToImage = (file) => ({
-  id: uid(),
-  url: URL.createObjectURL(file),
-  name: file.name,
-  alt: "",
-});
-
+/** Editor image value for a media library item. */
+export const mediaToImage = (media) => ({ id: uid(), url: media.url, name: media.name, alt: media.alt ?? "", mediaId: media.id });
 
 /** Required-field and format checks used before publishing. Returns { fieldName: message }. */
 export const validate = (schema, values) => {

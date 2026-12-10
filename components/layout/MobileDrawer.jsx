@@ -5,9 +5,9 @@ import Link from "next/link";
 import { ChevronDown, Mail, Phone, X } from "lucide-react";
 import Logo from "@/components/ui/Logo";
 import Button from "@/components/ui/Button";
-import { navLinks, contact } from "@/data/site";
+import { navLinks, contact as defaultContact } from "@/data/site";
 
-export default function MobileDrawer({ open, onClose, onBuildTrip }) {
+export default function MobileDrawer({ open, onClose, onBuildTrip, contact = defaultContact }) {
   const [expanded, setExpanded] = useState(null);
 
   useEffect(() => {

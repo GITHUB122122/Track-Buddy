@@ -1,7 +1,9 @@
 import ReviewsHero from "@/components/reviews/ReviewsHero";
 import ReviewGrid from "@/components/reviews/ReviewGrid";
 import ContactCTA from "@/components/contact/ContactCTA";
-import { getReviews, reviewsPage } from "@/data/reviews";
+import { connection } from "next/server";
+import { reviewsPage } from "@/data/reviews";
+import { getApprovedReviews } from "@/lib/content/public";
 
 export const metadata = {
   title: "Customer Reviews | Tripophile",
@@ -9,7 +11,8 @@ export const metadata = {
 };
 
 export default async function ReviewsPage() {
-  const reviews = await getReviews();
+  await connection();
+  const reviews = await getApprovedReviews(); // approved in the admin
 
   return (
     <>

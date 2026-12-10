@@ -6,10 +6,10 @@ import { SearchX } from "lucide-react";
 import AdminButton from "@/app/admin/_components/AdminButton";
 import ContentEditor from "@/app/admin/_components/editor/ContentEditor";
 import { initialValues } from "@/app/admin/_components/editor/editorUtils";
-import { TEMPORARY_NOTE, useAdminStore } from "@/app/admin/_lib/AdminStore";
+import { useAdminStore } from "@/app/admin/_lib/AdminStore";
 import { contentTypes, labelOf } from "@/app/admin/_data/contentTypes";
 
-/** Add (no id) or Edit (id) page for a page-based content type, saving into the admin store. */
+/** Add (no id) or Edit (id) page for a page-based content type, saved to MongoDB through the admin API. */
 export default function ContentEditorPage({ typeKey, id }) {
   const type = contentTypes[typeKey];
   const router = useRouter();
@@ -26,7 +26,7 @@ export default function ContentEditorPage({ typeKey, id }) {
         </span>
         <h1 className="mt-4 font-display text-xl font-bold text-[#0F2A24]">{label} not found</h1>
         <p className="mt-2 text-sm text-[#0F2A24]/60">
-          It may have been deleted, or it was added before the page was refreshed. Local changes last only until the tab is refreshed.
+          It may have been deleted. Return to the list to see the current content.
         </p>
         <AdminButton href={type.basePath} className="mt-6">
           Back to {type.title}
@@ -35,16 +35,19 @@ export default function ContentEditorPage({ typeKey, id }) {
     );
   }
 
-  const onSave = (values, status) => {
+  // Returns the saved item, { fieldErrors } for server validation messages, or null on failure.
+  const onSave = async (values, status) => {
     const name = values[type.titleKey];
-    if (item) {
-      update(type.collection, item.id, values);
-    } else {
-      const newId = create(type.collection, values);
-      if (status === "Draft") router.replace(`${type.basePath}/${newId}/edit`);
+    try {
+      const saved = item ? await update(type.collection, item.id, values) : await create(type.collection, values);
+      notify(status === "Published" ? `${name} published. It is live on the website now.` : `Draft of ${name} saved. Drafts are not visible on the website.`);
+      if (status === "Published") router.push(type.basePath);
+      else if (!item) router.replace(`${type.basePath}/${saved.id}/edit`);
+      return saved;
+    } catch (err) {
+      notify(err.message, "error");
+      return err.fieldErrors && Object.keys(err.fieldErrors).length ? { fieldErrors: err.fieldErrors } : null;
     }
-    notify(status === "Published" ? `${name} published. ${TEMPORARY_NOTE}` : `Draft of ${name} saved. ${TEMPORARY_NOTE}`);
-    if (status === "Published") router.push(type.basePath);
   };
 
   return (

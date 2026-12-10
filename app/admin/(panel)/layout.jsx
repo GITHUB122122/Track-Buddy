@@ -1,6 +1,7 @@
 import AdminShell from "@/app/admin/_components/AdminShell";
 import AdminFooter from "@/app/admin/_components/AdminFooter";
 import { adminMetadata, requireAdmin } from "@/app/admin/_components/adminGuard";
+import { loadAdminData } from "@/lib/content/admin";
 import "../admin.css";
 
 export const metadata = adminMetadata({
@@ -10,8 +11,9 @@ export const metadata = adminMetadata({
 
 export default async function AdminLayout({ children }) {
   const admin = await requireAdmin();
+  const data = await loadAdminData(); // only after the admin check above
   return (
-    <AdminShell admin={admin} footer={<AdminFooter />}>
+    <AdminShell admin={admin} initialData={data} footer={<AdminFooter />}>
       {children}
     </AdminShell>
   );

@@ -1,12 +1,12 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import { ArrowRight, ChevronDown, Info } from "lucide-react";
+import { ArrowRight, ChevronDown, CircleCheck } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { submitEnquiry } from "@/components/contact/submitEnquiry";
 
 // Mirrors the Contact page form (components/contact/ContactForm.jsx): same styles, validation and
-// "not connected" notice. Nothing is sent or stored until submitEnquiry() is connected to a backend.
+// confirmation. Submissions are stored through submitEnquiry() (app/api/enquiries) for the admin inbox.
 
 const EMPTY = { name: "", organization: "", email: "", phone: "", partnershipType: "", message: "" };
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -33,7 +33,7 @@ export default function PartnerForm({ content }) {
   const [values, setValues] = useState(EMPTY);
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
-  const [status, setStatus] = useState(null); // null | "submitting" | "not-connected" | "error"
+  const [status, setStatus] = useState(null); // null | "submitting" | "sent" | "rate-limited" | "error"
 
   const id = (name) => `${uid}-${name}`;
 
@@ -61,8 +61,12 @@ export default function PartnerForm({ content }) {
       return;
     }
     setStatus("submitting");
-    const result = await submitEnquiry({ ...values, type: "partnership" });
-    setStatus(result.ok ? "sent" : result.reason === "not-connected" ? "not-connected" : "error");
+    const result = await submitEnquiry(values, "partnership");
+    if (result.ok) {
+      setValues(EMPTY);
+      setTouched({});
+    } else if (result.fieldErrors) setErrors(result.fieldErrors);
+    setStatus(result.ok ? "sent" : result.reason === "rate-limited" ? "rate-limited" : "error");
   };
 
   const invalid = (name) => errors[name] && touched[name];
@@ -171,13 +175,17 @@ export default function PartnerForm({ content }) {
         </Button>
 
         <div role="status" aria-live="polite">
-          {status === "not-connected" && (
-            <p className="flex gap-3 rounded-xl border border-[#F2B441]/60 bg-[#F2B441]/10 p-4 text-sm leading-relaxed text-[#0F2A24]">
-              <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[#0F2A24]" />
+          {status === "sent" && (
+            <p className="flex gap-3 rounded-xl border border-[#2F7A55]/30 bg-[#2F7A55]/8 p-4 text-sm leading-relaxed text-[#0F2A24]">
+              <CircleCheck aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[#2F7A55]" />
               <span>
-                <strong className="font-semibold">Enquiry sending is not connected yet.</strong> This page is still in development, so your
-                message has not been sent or saved. Please contact us by phone or email for now.
+                <strong className="font-semibold">Thank you, your enquiry has been received.</strong> Our team will get back to you by email or phone.
               </span>
+            </p>
+          )}
+          {status === "rate-limited" && (
+            <p className="rounded-xl border border-[#B42318]/30 bg-[#B42318]/5 p-4 text-sm text-[#B42318]">
+              We have received several enquiries from your connection. Please wait a few minutes or contact us by phone or email.
             </p>
           )}
           {status === "error" && (

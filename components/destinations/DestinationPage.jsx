@@ -1,13 +1,18 @@
 import { Fragment } from "react";
+import { ArrowRight } from "lucide-react";
+import Button from "@/components/ui/Button";
+import PageHero from "@/components/content/PageHero";
 import DestinationHero from "@/components/destinations/DestinationHero";
 import { sectionRegistry } from "@/components/destinations/sectionRegistry";
+import { formatINR } from "@/utils/formatters";
 
 /**
  * Shared destination page template. Everything destination specific (hero slides, section
- * order, headings, packages, images) comes from the `destination` config object.
+ * order, headings, packages, images) comes from the `destination` config object, built by
+ * lib/content/destinationView.js for both the website and the admin preview.
  */
 export default function DestinationPage({ destination }) {
-  const { hero, sections = [], settings = {} } = destination;
+  const { hero, simpleHero, sections = [], settings = {} } = destination;
 
   return (
     <>
@@ -18,6 +23,20 @@ export default function DestinationPage({ destination }) {
           label={hero.label ?? `Featured ${destination.name} journeys`}
           intervalMs={settings.heroIntervalMs}
         />
+      )}
+      {!hero && simpleHero && (
+        <PageHero image={simpleHero.image} eyebrow={simpleHero.eyebrow} title={simpleHero.title} accent={simpleHero.accent} description={simpleHero.description}>
+          {simpleHero.price > 0 && (
+            <p className="mt-6 flex flex-wrap items-baseline gap-x-3 text-white">
+              <span className="text-sm font-medium text-white/80">Starting from</span>
+              <span className="text-[28px] leading-none font-bold text-[#F2B441] sm:text-[34px]">{formatINR(simpleHero.price)}</span>
+            </p>
+          )}
+          <Button href="/contact" size="md" className="mt-7">
+            {simpleHero.cta}
+            <ArrowRight aria-hidden="true" className="h-4 w-4" />
+          </Button>
+        </PageHero>
       )}
 
       {sections.map((section, index) => {

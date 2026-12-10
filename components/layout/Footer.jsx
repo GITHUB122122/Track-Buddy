@@ -2,9 +2,9 @@ import Link from "next/link";
 import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
 import Logo from "@/components/ui/Logo";
 import SocialIcons from "@/components/ui/SocialIcons";
-import { contact, footerLinks } from "@/data/site";
+import { contact as defaultContact, footerLinks } from "@/data/site";
 
-export default function Footer() {
+export default function Footer({ contact = defaultContact, social = {} }) {
   const year = new Date().getFullYear();
 
   return (
@@ -42,7 +42,7 @@ export default function Footer() {
                 </a>
               </li>
             </ul>
-            <SocialIcons className="mt-8" />
+            <SocialIcons className="mt-8" links={social} />
           </div>
 
           <div className="grid grid-cols-2 gap-10 sm:grid-cols-3">

@@ -10,20 +10,20 @@ import ManagementList from "@/app/admin/_components/table/ManagementList";
 import RowActions from "@/app/admin/_components/table/RowActions";
 import { TitleCell } from "@/app/admin/_components/table/DataTable";
 import { usePreview, viewAction } from "@/app/admin/_components/content/usePreview";
-import { TEMPORARY_NOTE, useAdminStore } from "@/app/admin/_lib/AdminStore";
+import { useAdminStore } from "@/app/admin/_lib/AdminStore";
 
-const fields = [
-  { name: "name", label: "Full name", type: "text", required: true },
-  { name: "designation", label: "Designation", type: "text", required: true, placeholder: "e.g. Senior Trek Leader" },
-  { name: "experience", label: "Experience", type: "text", placeholder: "e.g. 6 years" },
-  { name: "status", label: "Visibility", type: "select", options: ["Active", "Hidden"], required: true },
-  { name: "biography", label: "Biography", type: "textarea", required: true },
-  { name: "photo", label: "Photograph", type: "image", help: "A clear portrait, ideally 4:5. Use real photos of the person, shared with permission." },
-];
+import { teamFields as fields } from "@/app/admin/_data/formSchemas";
 
 /** Trek leader profiles in display order: add, edit, reorder, preview and delete. */
 export default function TeamManager() {
   const { data, create, update, remove, move, notify } = useAdminStore();
+  const reorder = async (member, direction) => {
+    try {
+      await move("team", member.id, direction);
+    } catch (err) {
+      notify(err.message, "error");
+    }
+  };
   const { open: openPreview, node: previewNode } = usePreview();
   const [form, setForm] = useState(null);
   const [pendingDelete, setPendingDelete] = useState(null);
@@ -64,15 +64,15 @@ export default function TeamManager() {
             <RowActions
               actions={[
                 viewAction(m, { previewType: "team", title: m.name, openPreview }),
-                { label: `Move ${m.name} up`, icon: ArrowUp, disabled: index === 0, onClick: () => move("team", m.id, -1) },
-                { label: `Move ${m.name} down`, icon: ArrowDown, disabled: index === team.length - 1, onClick: () => move("team", m.id, 1) },
+                { label: `Move ${m.name} up`, icon: ArrowUp, disabled: index === 0, onClick: () => reorder(m, -1) },
+                { label: `Move ${m.name} down`, icon: ArrowDown, disabled: index === team.length - 1, onClick: () => reorder(m, 1) },
                 { label: `Edit ${m.name}`, icon: Pencil, onClick: () => setForm({ item: m }) },
                 { label: `Delete ${m.name}`, icon: Trash2, tone: "danger", onClick: () => setPendingDelete(m) },
               ]}
             />
           );
         }}
-        note="New profiles are added at the end of the list. Changes are temporary until a database is connected and are not shown on the public website yet."
+        note="New profiles are added at the end of the list. Active profiles appear on the Trek Leaders page in this order."
       />
 
       <FormModal
@@ -82,11 +82,16 @@ export default function TeamManager() {
         fields={fields}
         initialValues={form?.item ?? { status: "Active" }}
         submitLabel={form?.item ? "Save changes" : "Add trek leader"}
-        onSubmit={(values) => {
-          if (form.item) update("team", form.item.id, values);
-          else create("team", values, { atEnd: true });
-          notify(`${values.name} ${form.item ? "updated" : "added"}. ${TEMPORARY_NOTE}`);
-          setForm(null);
+        onSubmit={async (values) => {
+          try {
+            if (form.item) await update("team", form.item.id, values);
+            else await create("team", values, { atEnd: true });
+            notify(`${values.name} ${form.item ? "updated" : "added"}.`);
+            setForm(null);
+          } catch (err) {
+            notify(err.message, "error");
+            return { fieldErrors: err.fieldErrors };
+          }
         }}
       />
 
@@ -94,12 +99,16 @@ export default function TeamManager() {
         open={!!pendingDelete}
         title="Delete trek leader?"
         itemName={pendingDelete?.name}
-        message="The profile and its photograph are removed from the admin for this session."
+        message="The profile is permanently deleted and removed from the website. Its photograph stays in the media library."
         onClose={() => setPendingDelete(null)}
-        onConfirm={() => {
-          remove("team", pendingDelete.id);
-          notify(`${pendingDelete.name} deleted. ${TEMPORARY_NOTE}`);
-          setPendingDelete(null);
+        onConfirm={async () => {
+          try {
+            await remove("team", pendingDelete.id);
+            notify(`${pendingDelete.name} deleted.`);
+            setPendingDelete(null);
+          } catch (err) {
+            notify(err.message, "error");
+          }
         }}
       />
       {previewNode}

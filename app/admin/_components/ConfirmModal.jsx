@@ -1,27 +1,40 @@
 "use client";
 
-import { TriangleAlert } from "lucide-react";
+import { useState } from "react";
+import { Loader2, TriangleAlert } from "lucide-react";
 import Modal from "@/app/admin/_components/Modal";
 import AdminButton from "@/app/admin/_components/AdminButton";
 
 /**
  * Confirmation dialog for every destructive action. Focus starts on Cancel, and nothing happens
- * until Confirm is pressed. Pass `itemName` to name exactly what will be removed.
+ * until Confirm is pressed. Pass `itemName` to name exactly what will be removed. `onConfirm` may be
+ * async: the buttons are disabled until it settles, and the dialog stays open if it fails.
  */
 export default function ConfirmModal({ open, onClose, onConfirm, title = "Delete item?", itemName, message, confirmLabel = "Confirm Delete" }) {
+  const [busy, setBusy] = useState(false);
+  const confirm = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await onConfirm();
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
     <Modal
       open={open}
-      onClose={onClose}
+      onClose={busy ? () => {} : onClose}
       title={title}
       size="sm"
       footer={
         <>
-          <AdminButton variant="secondary" onClick={onClose} data-autofocus>
+          <AdminButton variant="secondary" onClick={onClose} disabled={busy} data-autofocus>
             Cancel
           </AdminButton>
-          <AdminButton variant="danger" onClick={onConfirm}>
-            {confirmLabel}
+          <AdminButton variant="danger" onClick={confirm} disabled={busy} aria-busy={busy}>
+            {busy && <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />}
+            {busy ? "Deleting" : confirmLabel}
           </AdminButton>
         </>
       }
@@ -36,7 +49,7 @@ export default function ConfirmModal({ open, onClose, onConfirm, title = "Delete
               Are you sure you want to delete <strong className="font-semibold text-[#0F2A24]">{itemName}</strong>?
             </p>
           )}
-          <p className={itemName ? "mt-1.5" : ""}>{message ?? "This cannot be undone in this session."}</p>
+          <p className={itemName ? "mt-1.5" : ""}>{message ?? "This cannot be undone."}</p>
         </div>
       </div>
     </Modal>

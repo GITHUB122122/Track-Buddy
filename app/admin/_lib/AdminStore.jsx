@@ -1,55 +1,105 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { CircleCheck, Info } from "lucide-react";
-import { createSeed } from "@/app/admin/_data/seed";
+import { CircleAlert, CircleCheck, Info } from "lucide-react";
 
-// Shared, in-memory admin state for every admin page. It lives in the admin layout, so changes
-// made on one page show up on the dashboard and every other page until the tab is refreshed or
-// closed. NOTHING IS PERSISTED and the public website is not affected.
-//
-// Backend hand-over: keep this API (create, update, remove, move, saveSettings) and make each
-// action call the future authenticated API (see _lib/access.js), updating state from the response.
+// Shared admin state for every admin page, backed by MongoDB. The panel layout loads the data on the
+// server (after the admin session check) and passes it in; every action calls the authenticated
+// admin API and updates this state from the server's response, so pages always show saved data.
+// Actions throw an AdminApiError on failure; callers show the message and keep the user's input.
 
 const AdminStoreContext = createContext(null);
-const now = () => new Date().toISOString();
-let counter = 0;
-const newId = (collection) => `${collection}-${Date.now().toString(36)}${(counter++).toString(36)}`;
 
-export function AdminStoreProvider({ children }) {
-  const [data, setData] = useState(createSeed);
+export class AdminApiError extends Error {
+  constructor(message, { status = 0, fieldErrors = {}, code } = {}) {
+    super(message);
+    this.name = "AdminApiError";
+    this.status = status;
+    this.fieldErrors = fieldErrors;
+    this.code = code;
+  }
+}
+
+async function api(path, { method = "GET", body, form } = {}) {
+  let response;
+  try {
+    response = await fetch(path, {
+      method,
+      credentials: "same-origin",
+      headers: body !== undefined ? { "Content-Type": "application/json" } : undefined,
+      body: form ?? (body !== undefined ? JSON.stringify(body) : undefined),
+    });
+  } catch {
+    throw new AdminApiError("We could not reach the server. Check your connection and try again.");
+  }
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const message =
+      response.status === 401 ? "Your admin session has ended. Sign in again (your unsaved changes are still on this page)." : data.message ?? "Something went wrong. Please try again.";
+    throw new AdminApiError(message, { status: response.status, fieldErrors: data.fieldErrors, code: data.code });
+  }
+  return data;
+}
+
+const contentPath = (collection, id = "") => `/api/admin/content/${collection}${id ? `/${encodeURIComponent(id)}` : ""}`;
+
+export function AdminStoreProvider({ initialData, children }) {
+  const [data, setData] = useState(initialData);
   const [toast, setToast] = useState(null);
 
   const actions = useMemo(() => {
-    const setCollection = (collection, fn) => setData((d) => ({ ...d, [collection]: fn(d[collection]) }));
+    const setCollection = (collection, fn) => setData((d) => ({ ...d, [collection]: fn(d[collection] ?? []) }));
+    const replace = (collection, item) => setCollection(collection, (list) => list.map((it) => (it.id === item.id ? item : it)));
     return {
-      /** Adds an item (at the top, or at the end for manually ordered lists) and returns its new id. */
-      create(collection, item, { atEnd = false } = {}) {
-        const id = newId(collection);
-        const stamp = now();
-        const record = { publicPath: null, sample: null, ...item, id, createdAt: stamp, updatedAt: stamp };
-        setCollection(collection, (list) => (atEnd ? [...list, record] : [record, ...list]));
-        return id;
+      /** Creates an item; new items appear first (or last for manually ordered lists). Returns the saved item. */
+      async create(collection, item, { atEnd = false } = {}) {
+        const { item: saved } = await api(contentPath(collection), { method: "POST", body: item });
+        setCollection(collection, (list) => (atEnd ? [...list, saved] : [saved, ...list]));
+        return saved;
       },
-      update(collection, id, patch) {
-        setCollection(collection, (list) => list.map((it) => (it.id === id ? { ...it, ...patch, id, updatedAt: now() } : it)));
+      /** Saves changes (only the fields given). Returns the saved item. */
+      async update(collection, id, patch) {
+        const { item: saved } = await api(contentPath(collection, id), { method: "PATCH", body: patch });
+        replace(collection, saved);
+        return saved;
       },
-      remove(collection, id) {
+      async remove(collection, id) {
+        await api(contentPath(collection, id), { method: "DELETE" });
         setCollection(collection, (list) => list.filter((it) => it.id !== id));
       },
-      /** Moves an item one place up (-1) or down (+1), for manually ordered lists. */
-      move(collection, id, direction) {
-        setCollection(collection, (list) => {
-          const from = list.findIndex((it) => it.id === id);
-          const to = from + direction;
-          if (from < 0 || to < 0 || to >= list.length) return list;
-          const next = [...list];
-          [next[from], next[to]] = [next[to], next[from]];
-          return next;
-        });
+      /** Moves an item one place up (-1) or down (+1) in a manually ordered list. */
+      async move(collection, id, direction) {
+        const { items } = await api(`${contentPath(collection, id)}/move`, { method: "POST", body: { direction } });
+        setCollection(collection, () => items);
       },
-      saveSettings(settings) {
-        setData((d) => ({ ...d, settings }));
+      async saveSettings(settings) {
+        const { settings: saved } = await api("/api/admin/settings", { method: "PUT", body: settings });
+        setData((d) => ({ ...d, settings: saved }));
+        return saved;
+      },
+      /** Uploads image files to the media library. Returns { items, errors }. */
+      async uploadMedia(files) {
+        const form = new FormData();
+        for (const file of files) form.append("file", file);
+        const result = await api("/api/admin/media", { method: "POST", form });
+        setCollection("media", (list) => [...result.items, ...list]);
+        return result;
+      },
+      async updateMedia(id, patch) {
+        const { item } = await api(`/api/admin/media/${encodeURIComponent(id)}`, { method: "PATCH", body: patch });
+        replace("media", item);
+        return item;
+      },
+      async replaceMedia(id, file) {
+        const form = new FormData();
+        form.append("file", file);
+        const { item } = await api(`/api/admin/media/${encodeURIComponent(id)}`, { method: "PUT", form });
+        replace("media", { ...item, version: Date.now() });
+        return item;
+      },
+      async removeMedia(id) {
+        await api(`/api/admin/media/${encodeURIComponent(id)}`, { method: "DELETE" });
+        setCollection("media", (list) => list.filter((it) => it.id !== id));
       },
       notify(text, tone = "success") {
         setToast({ text, tone, key: Date.now() });
@@ -59,11 +109,12 @@ export function AdminStoreProvider({ children }) {
 
   useEffect(() => {
     if (!toast) return;
-    const timer = setTimeout(() => setToast(null), 6000);
+    const timer = setTimeout(() => setToast(null), toast.tone === "error" ? 9000 : 6000);
     return () => clearTimeout(timer);
   }, [toast]);
 
   const value = useMemo(() => ({ data, ...actions }), [data, actions]);
+  const Icon = toast?.tone === "error" ? CircleAlert : toast?.tone === "success" ? CircleCheck : Info;
 
   return (
     <AdminStoreContext.Provider value={value}>
@@ -72,14 +123,12 @@ export function AdminStoreProvider({ children }) {
         {toast && (
           <p
             key={toast.key}
-            role="status"
-            className="pointer-events-auto flex max-w-md animate-[admin-rise_0.25s_ease-out] items-start gap-2.5 rounded-xl bg-[#0F2A24] px-4 py-3 text-sm text-white shadow-[0_20px_40px_-15px_rgba(15,42,36,0.6)]"
+            role={toast.tone === "error" ? "alert" : "status"}
+            className={`pointer-events-auto flex max-w-md animate-[admin-rise_0.25s_ease-out] items-start gap-2.5 rounded-xl px-4 py-3 text-sm text-white shadow-[0_20px_40px_-15px_rgba(15,42,36,0.6)] ${
+              toast.tone === "error" ? "bg-[#8F1D14]" : "bg-[#0F2A24]"
+            }`}
           >
-            {toast.tone === "success" ? (
-              <CircleCheck aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[#F2B441]" />
-            ) : (
-              <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[#F2B441]" />
-            )}
+            <Icon aria-hidden="true" className={`mt-0.5 h-4 w-4 shrink-0 ${toast.tone === "error" ? "text-white" : "text-[#F2B441]"}`} />
             <span>{toast.text}</span>
           </p>
         )}
@@ -94,7 +143,7 @@ export function useAdminStore() {
   return store;
 }
 
-/** The time an item last changed: local edits first, then its own date fields. */
+/** The time an item last changed. */
 export const activityOf = (item) => item.updatedAt ?? item.createdAt ?? item.receivedAt ?? item.publicationDate ?? item.date ?? null;
 
 /** Latest first by real timestamps; items without one keep their original order, after dated items. */
@@ -104,6 +153,3 @@ export function sortLatest(items) {
     .sort((a, b) => (a.at && b.at ? b.at.localeCompare(a.at) : a.at ? -1 : b.at ? 1 : a.index - b.index))
     .map((x) => x.item);
 }
-
-/** Text added to every confirmation so nobody mistakes local changes for saved ones. */
-export const TEMPORARY_NOTE = "Temporary change: kept until this tab is refreshed, not saved to a database, and not shown on the public website.";

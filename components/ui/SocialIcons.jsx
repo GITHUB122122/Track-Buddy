@@ -10,13 +10,22 @@ const paths = {
     "M6.9 8.8H3.6V20h3.3V8.8zM5.2 3.5a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8zM20.4 13.6c0-3-1.6-4.9-4.3-4.9-1.4 0-2.4.8-2.8 1.5V8.8H10V20h3.3v-5.6c0-1.5.3-2.9 2.1-2.9 1.8 0 1.8 1.7 1.8 3V20h3.3v-6.4z",
 };
 
-export default function SocialIcons({ className = "" }) {
+const settingKeys = { Instagram: "instagram", Facebook: "facebook", YouTube: "youtube", LinkedIn: "linkedin" };
+
+/**
+ * Social profile icons. `links` are the profile URLs from the admin Settings; once any is set, only
+ * icons with a URL are shown. With none set, the icons keep their original placeholder links.
+ */
+export default function SocialIcons({ className = "", links = {} }) {
+  const configured = Object.values(settingKeys).some((key) => links[key]);
+  const entries = Object.entries(paths).filter(([name]) => !configured || links[settingKeys[name]]);
   return (
     <ul className={`flex items-center gap-3 ${className}`}>
-      {Object.entries(paths).map(([name, d]) => (
+      {entries.map(([name, d]) => (
         <li key={name}>
           <a
-            href="#"
+            href={configured ? links[settingKeys[name]] : "#"}
+            {...(configured ? { target: "_blank", rel: "noopener noreferrer" } : {})}
             aria-label={name}
             className="grid h-10 w-10 place-items-center rounded-full border border-white/15 text-[#F7F9F6]/80 transition-colors duration-300 hover:border-[#F2B441] hover:bg-[#F2B441] hover:text-[#0F2A24]"
           >

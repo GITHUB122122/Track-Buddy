@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import ImageManager from "@/app/admin/_components/editor/ImageManager";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -27,10 +27,15 @@ function validate(fields, values) {
  * type: text | email | url | tel | number | date | select | textarea | image (drag and drop, value { url, name, alt })
  * Renders inside a <form id={formId}> so a modal footer button can submit it.
  */
-export default function AdminForm({ formId, fields, initialValues = {}, onSubmit }) {
+export default function AdminForm({ formId, fields, initialValues = {}, onSubmit, serverErrors }) {
   const uid = useId();
   const [values, setValues] = useState(() => Object.fromEntries(fields.map((f) => [f.name, initialValues[f.name] ?? ""])));
   const [errors, setErrors] = useState({});
+
+  // Validation messages returned by the server appear next to their fields.
+  useEffect(() => {
+    if (serverErrors && Object.keys(serverErrors).length) setErrors((e) => ({ ...e, ...serverErrors }));
+  }, [serverErrors]);
 
   const id = (name) => `${uid}-${name}`;
   const set = (name) => (e) => {
