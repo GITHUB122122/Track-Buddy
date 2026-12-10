@@ -1,13 +1,11 @@
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import TrekRegionPage from "@/components/treks/TrekRegionPage";
-import { getTrekRegion, getTrekRegionSlugs } from "@/data/treks";
+import { getTrekRegion } from "@/data/treks";
+import { getTrekCardsForRegion } from "@/lib/content/public";
 
-// Only regions registered in data/treks/index.js exist; anything else is a 404.
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return getTrekRegionSlugs().map((region) => ({ region }));
-}
+// The region page structure (hero, filters, sections) comes from data/treks; its trek list is the
+// published treks for the region in MongoDB.
 
 export async function generateMetadata({ params }) {
   const { region: slug } = await params;
@@ -20,8 +18,9 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function TrekRegionRoute({ params }) {
+  await connection();
   const { region: slug } = await params;
   const region = getTrekRegion(slug);
   if (!region) notFound();
-  return <TrekRegionPage region={region} />;
+  return <TrekRegionPage region={{ ...region, treks: await getTrekCardsForRegion(slug) }} />;
 }

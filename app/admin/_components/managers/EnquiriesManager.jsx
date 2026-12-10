@@ -9,11 +9,48 @@ import StatusBadge from "@/app/admin/_components/StatusBadge";
 import ManagementList from "@/app/admin/_components/table/ManagementList";
 import RowActions from "@/app/admin/_components/table/RowActions";
 import { SampleChip } from "@/app/admin/_components/table/DataTable";
-import { TEMPORARY_NOTE, useAdminStore } from "@/app/admin/_lib/AdminStore";
+import { useAdminStore } from "@/app/admin/_lib/AdminStore";
 import { formatDate } from "@/app/admin/_components/format";
 
-export const enquiryStatuses = ["New", "Contacted", "Converted", "Closed"];
+import { enquiryStatuses } from "@/app/admin/_data/formSchemas";
+
+export { enquiryStatuses };
 const enquiryTypes = ["Trek", "Group trip", "Build My Trip", "Gift card", "Partnership", "General"];
+
+// Email delivery (lib/email/enquiryNotifications.js): one record per recipient.
+const EMAIL_REASONS = {
+  NOT_CONFIGURED: "email is not configured on this server",
+  TURNED_OFF: "turned off in Settings",
+  NO_ADMIN_EMAIL: "no admin email address configured",
+  INVALID_RECIPIENT: "invalid email address",
+  ETIMEDOUT: "the mail server could not be reached",
+  ECONNECTION: "the mail server could not be reached",
+  ESOCKET: "the mail server could not be reached",
+  EDNS: "the mail server could not be reached",
+  EAUTH: "the mail account login was rejected",
+};
+const reasonOf = (code = "") => EMAIL_REASONS[code.split(" ")[0]] ?? `error ${code}`;
+
+/** One label for the list: Sent, Sending, Failed, Not sent, Partly sent or Not recorded (older enquiries). */
+export function emailSummary(enquiry) {
+  const records = [enquiry.emailDelivery?.admin, enquiry.emailDelivery?.customer].filter(Boolean);
+  if (!records.length) return "Not recorded";
+  const statuses = records.map((r) => r.status);
+  if (statuses.includes("failed")) return "Failed";
+  if (statuses.some((s) => s === "pending" || s === "sending")) return "Sending";
+  if (statuses.every((s) => s === "sent")) return "Sent";
+  if (statuses.every((s) => s === "skipped")) return "Not sent";
+  return "Partly sent";
+}
+
+function deliveryText(record) {
+  if (!record) return "Not recorded";
+  const when = record.at ? ` on ${formatDate(String(record.at).slice(0, 10))} at ${new Date(record.at).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}` : "";
+  if (record.status === "sent") return `Sent${when}`;
+  if (record.status === "failed") return `Failed${when}: ${reasonOf(record.error)}. The enquiry is saved.`;
+  if (record.status === "skipped") return `Not sent: ${reasonOf(record.error)}`;
+  return "Sending";
+}
 
 /** Newest first by the date received (status changes and notes do not reorder the inbox). */
 export const sortByReceived = (list) => [...list].sort((a, b) => (b.receivedAt ?? "").localeCompare(a.receivedAt ?? ""));
@@ -38,13 +75,27 @@ function EnquiryDetails({ enquiry, onClose, onDelete }) {
   const [note, setNote] = useState("");
   const uid = useId();
 
-  const addNote = (e) => {
+  const [saving, setSaving] = useState(false);
+
+  const save = async (patch, message) => {
+    setSaving(true);
+    try {
+      await update("enquiries", enquiry.id, patch);
+      notify(message);
+      return true;
+    } catch (err) {
+      notify(err.message, "error");
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const addNote = async (e) => {
     e.preventDefault();
     const text = note.trim();
-    if (!text) return;
-    update("enquiries", enquiry.id, { notes: [...enquiry.notes, { id: `${Date.now()}`, text, at: new Date().toISOString() }] });
-    setNote("");
-    notify(`Note added. ${TEMPORARY_NOTE}`);
+    if (!text || saving) return;
+    if (await save({ notes: [...enquiry.notes, { id: `${Date.now()}`, text, at: new Date().toISOString() }] }, "Note added.")) setNote("");
   };
 
   const row = (label, value) =>
@@ -84,10 +135,8 @@ function EnquiryDetails({ enquiry, onClose, onDelete }) {
         <select
           id={`${uid}-status`}
           value={enquiry.status}
-          onChange={(e) => {
-            update("enquiries", enquiry.id, { status: e.target.value });
-            notify(`Status changed to ${e.target.value}. ${TEMPORARY_NOTE}`);
-          }}
+          disabled={saving}
+          onChange={(e) => save({ status: e.target.value }, `Status changed to ${e.target.value}.`)}
           className="h-9 rounded-lg border border-[#0F2A24]/15 bg-white px-3 text-sm text-[#0F2A24] outline-none focus:border-[#2F7A55] focus:ring-4 focus:ring-[#2F7A55]/15"
         >
           {enquiryStatuses.map((s) => (
@@ -115,6 +164,8 @@ function EnquiryDetails({ enquiry, onClose, onDelete }) {
         {row("Type", enquiry.type)}
         {row("Travelers", enquiry.travelers)}
         {row("Received", formatDate(enquiry.receivedAt?.slice(0, 10)))}
+        {row("Team email", deliveryText(enquiry.emailDelivery?.admin))}
+        {row("Customer email", deliveryText(enquiry.emailDelivery?.customer))}
       </dl>
 
       <h3 className="mt-5 text-sm font-semibold text-[#0F2A24]">Message</h3>
@@ -187,6 +238,7 @@ export default function EnquiriesManager() {
     { key: "travelers", label: "Travelers", hideBelow: "xl", render: (e) => e.travelers || <span className="text-[#0F2A24]/40">Not given</span> },
     { key: "receivedAt", label: "Received", hideBelow: "lg", render: (e) => <span className="whitespace-nowrap">{formatDate(e.receivedAt?.slice(0, 10))}</span> },
     { key: "status", label: "Status", render: (e) => <StatusBadge status={e.status} /> },
+    { key: "email", label: "Email", hideBelow: "md", render: (e) => <StatusBadge status={emailSummary(e)} /> },
   ];
 
   return (
@@ -211,7 +263,7 @@ export default function EnquiriesManager() {
             ]}
           />
         )}
-        note="Enquiries arrive from the website forms once a backend is connected. These are demo entries, and changes are temporary."
+        note="Enquiries from the Contact page, Build My Trip and the partnership form. Customer details are private to admins."
       />
 
       {open && (
@@ -230,12 +282,16 @@ export default function EnquiriesManager() {
         open={!!pendingDelete}
         title="Delete enquiry?"
         itemName={pendingDelete && `the enquiry from ${pendingDelete.name}`}
-        message="Its message and internal notes are removed for this session."
+        message="Its message and internal notes are permanently deleted."
         onClose={() => setPendingDelete(null)}
-        onConfirm={() => {
-          remove("enquiries", pendingDelete.id);
-          notify(`Enquiry from ${pendingDelete.name} deleted. ${TEMPORARY_NOTE}`);
-          setPendingDelete(null);
+        onConfirm={async () => {
+          try {
+            await remove("enquiries", pendingDelete.id);
+            notify(`Enquiry from ${pendingDelete.name} deleted.`);
+            setPendingDelete(null);
+          } catch (err) {
+            notify(err.message, "error");
+          }
         }}
       />
     </>

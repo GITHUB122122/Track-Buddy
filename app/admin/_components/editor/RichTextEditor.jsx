@@ -7,8 +7,10 @@ import {
   AlignLeft,
   AlignRight,
   Bold,
+  FileType2,
   Heading3,
   ImagePlus,
+  Loader2,
   Italic,
   Link2,
   List,
@@ -20,10 +22,14 @@ import {
   Undo2,
   Unlink,
 } from "lucide-react";
-import { ACCEPTED_IMAGES, fileToImage, inputClass } from "@/app/admin/_components/editor/editorUtils";
+import { ACCEPTED_IMAGES, MAX_IMAGE_MB, inputClass } from "@/app/admin/_components/editor/editorUtils";
+import { useAdminStore } from "@/app/admin/_lib/AdminStore";
+import { pasteContent } from "@/app/admin/_components/editor/pasteContent";
+import { convertMarkdownInHtml } from "@/lib/content/markdown";
+import { sanitizeRichText } from "@/lib/content/richText";
 
 // Uses the browser's built in editing commands, so no editor library is needed. The HTML it
-// produces is always passed through _lib/sanitizeHtml.js before it is rendered anywhere.
+// produces is sanitized by lib/content/richText.js on the server before saving and again when rendered.
 
 const basicTools = [
   { label: "Bold", icon: Bold, command: "bold", state: true },
@@ -98,7 +104,8 @@ const selectClass = "h-8 rounded-md border border-[#0F2A24]/12 bg-white px-2 tex
 /**
  * Rich text field. toolbar "basic": bold, italic, subheading, lists. toolbar "full" adds block
  * formats, font size, underline, strikethrough, alignment, text color, links, quotes, inline images,
- * undo and redo. value is an HTML string; pasted content is inserted as plain text.
+ * undo and redo. value is an HTML string. Pasted Word, Google Docs and web content keeps its supported
+ * formatting, pasted Markdown is converted, and "Convert Markdown" converts Markdown already in the field.
  */
 export default function RichTextEditor({ id, value, onChange, labelledBy, describedBy, invalid = false, toolbar = "basic", placeholder = "Start writing..." }) {
   const ref = useRef(null);
@@ -109,6 +116,8 @@ export default function RichTextEditor({ id, value, onChange, labelledBy, descri
   const [block, setBlock] = useState("p");
   const [linkOpen, setLinkOpen] = useState(false);
   const [linkUrl, setLinkUrl] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const { uploadMedia, notify } = useAdminStore();
   const full = toolbar === "full";
 
   // Load the initial value once; after that the DOM is the source of truth while typing.
@@ -163,12 +172,53 @@ export default function RichTextEditor({ id, value, onChange, labelledBy, descri
     setLinkUrl("");
   };
 
-  const insertImage = (file) => {
-    if (!file?.type.startsWith("image/")) return;
-    const image = fileToImage(file);
-    exec("insertImage", image.url);
-    ref.current?.querySelectorAll(`img[src="${image.url}"]`).forEach((img) => img.setAttribute("alt", file.name.replace(/\.[^.]+$/, "")));
+  // Inline images are uploaded to the media library first; the article stores the permanent address.
+  const insertImage = async (file) => {
+    if (!file || uploading) return;
+    if (!ACCEPTED_IMAGES.split(",").includes(file.type) || file.size > MAX_IMAGE_MB * 1024 * 1024) {
+      notify(`Use a JPG, PNG, WebP, AVIF or GIF image under ${MAX_IMAGE_MB} MB.`, "error");
+      return;
+    }
+    setUploading(true);
+    try {
+      const { items, errors } = await uploadMedia([file]);
+      const media = items[0];
+      if (!media) throw new Error(errors?.[0] ?? "The image could not be uploaded.");
+      exec("insertImage", media.url);
+      ref.current?.querySelectorAll(`img[src="${media.url}"]`).forEach((img) => img.setAttribute("alt", media.alt || media.name));
+      emit();
+    } catch (err) {
+      notify(err.message, "error");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  // Rich clipboard content and Markdown are inserted as formatted HTML; anything else as plain text.
+  const onPaste = (e) => {
+    e.preventDefault();
+    const pasted = pasteContent(e.clipboardData);
+    if (pasted?.html) document.execCommand("insertHTML", false, pasted.html);
+    else document.execCommand("insertText", false, e.clipboardData.getData("text/plain"));
+    if (pasted?.skippedImages) notify("Pasted images were left out. Add images with the image button so they are stored permanently.", "error");
     emit();
+  };
+
+  // Converts literal Markdown already in this field (e.g. content pasted before Markdown support).
+  const convertMarkdown = () => {
+    const el = ref.current;
+    if (!el) return;
+    const current = el.innerHTML;
+    const converted = convertMarkdownInHtml(current);
+    if (converted === sanitizeRichText(current)) {
+      notify("No Markdown found in this field.");
+      return;
+    }
+    el.focus();
+    document.getSelection().selectAllChildren(el);
+    if (!document.execCommand("insertHTML", false, converted)) el.innerHTML = converted;
+    emit();
+    notify("Markdown converted to formatting. Review it, then save. Use Undo or leave without saving to discard.");
   };
 
   const toolButton = (tool) => (
@@ -186,6 +236,19 @@ export default function RichTextEditor({ id, value, onChange, labelledBy, descri
       <tool.icon aria-hidden="true" className="h-4 w-4" />
     </button>
   );
+  const markdownButton = (
+    <button
+      type="button"
+      title="Convert Markdown (**bold**, ## headings, - lists) in this field to formatting"
+      aria-label="Convert Markdown to formatting"
+      aria-controls={id}
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={convertMarkdown}
+      className={btnClass(false)}
+    >
+      <FileType2 aria-hidden="true" className="h-4 w-4" />
+    </button>
+  );
   const divider = (key) => <span key={key} aria-hidden="true" className="mx-1 h-5 w-px self-center bg-[#0F2A24]/12" />;
 
   return (
@@ -196,6 +259,8 @@ export default function RichTextEditor({ id, value, onChange, labelledBy, descri
     >
       <div role="toolbar" aria-label="Text formatting" className="flex flex-wrap items-center gap-0.5 border-b border-[#0F2A24]/8 bg-[#F7F9F6] p-1.5">
         {!full && basicTools.map(toolButton)}
+        {!full && divider("db")}
+        {!full && markdownButton}
         {full && (
           <>
             {fullGroups[0].map(toolButton)}
@@ -255,8 +320,8 @@ export default function RichTextEditor({ id, value, onChange, labelledBy, descri
               <Link2 aria-hidden="true" className="h-4 w-4" />
             </button>
             {toolButton({ label: "Remove link", icon: Unlink, command: "unlink" })}
-            <button type="button" title="Insert image" aria-label="Insert image" onMouseDown={(e) => e.preventDefault()} onClick={() => fileRef.current?.click()} className={btnClass(false)}>
-              <ImagePlus aria-hidden="true" className="h-4 w-4" />
+            <button type="button" title={uploading ? "Uploading image" : "Insert image"} aria-label={uploading ? "Uploading image" : "Insert image"} disabled={uploading} onMouseDown={(e) => e.preventDefault()} onClick={() => fileRef.current?.click()} className={btnClass(false)}>
+              {uploading ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" /> : <ImagePlus aria-hidden="true" className="h-4 w-4" />}
             </button>
             <input
               ref={fileRef}
@@ -270,6 +335,8 @@ export default function RichTextEditor({ id, value, onChange, labelledBy, descri
                 e.target.value = "";
               }}
             />
+            {divider("d6")}
+            {markdownButton}
           </>
         )}
       </div>
@@ -316,10 +383,7 @@ export default function RichTextEditor({ id, value, onChange, labelledBy, descri
           suppressContentEditableWarning
           onInput={emit}
           onBlur={emit}
-          onPaste={(e) => {
-            e.preventDefault();
-            document.execCommand("insertText", false, e.clipboardData.getData("text/plain"));
-          }}
+          onPaste={onPaste}
           className={`${full ? "min-h-80 max-h-[70vh] overflow-y-auto" : "min-h-40"} px-3.5 py-3 text-sm leading-relaxed text-[#0F2A24] outline-none [&_a]:text-[#2F7A55] [&_a]:underline [&_blockquote]:my-3 [&_blockquote]:border-l-4 [&_blockquote]:border-[#F2B441] [&_blockquote]:pl-4 [&_blockquote]:italic [&_h2]:mt-4 [&_h2]:mb-1 [&_h2]:text-xl [&_h2]:font-bold [&_h3]:mt-3 [&_h3]:mb-1 [&_h3]:text-base [&_h3]:font-bold [&_img]:my-3 [&_img]:max-w-full [&_img]:rounded-lg [&_li]:my-0.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-1.5 [&_ul]:list-disc [&_ul]:pl-5`}
         />
       </div>

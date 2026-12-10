@@ -4,9 +4,10 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, Quote, Star } from "lucide-react";
 import Button from "@/components/ui/Button";
-import { images, testimonials } from "@/data/site";
+import { images } from "@/data/site";
 
-export default function Testimonials() {
+/** Homepage testimonials: approved reviews from the admin ({ name, quote, trip }), newest first. */
+export default function Testimonials({ items: testimonials = [] }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const total = testimonials.length;
@@ -14,12 +15,13 @@ export default function Testimonials() {
   const go = (dir) => setIndex((i) => (i + dir + total) % total);
 
   useEffect(() => {
-    if (paused) return;
+    if (paused || total < 2) return;
     const id = setInterval(() => setIndex((i) => (i + 1) % total), 7000);
     return () => clearInterval(id);
   }, [paused, total]);
 
-  const t = testimonials[index];
+  if (total === 0) return null;
+  const t = testimonials[index % total];
   const initials = t.name
     .split(" ")
     .filter((w) => /^[A-Za-z]/.test(w))

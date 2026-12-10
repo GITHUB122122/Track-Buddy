@@ -46,7 +46,7 @@ export default function BlogCard({ article }) {
         <p className="mt-3 text-[0.95rem] leading-relaxed text-[#0F2A24]/65">{article.excerpt}</p>
 
         <div className="mt-auto pt-6">
-          <Button href={href} size="sm" aria-label={`Read article: ${article.title}`}>
+          <Button href={href} variant="cta" size="sm" aria-label={`Read article: ${article.title}`}>
             Read Article
             <ArrowRight aria-hidden="true" className="h-4 w-4" />
           </Button>

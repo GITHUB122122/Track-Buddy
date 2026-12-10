@@ -11,6 +11,7 @@ import ExperienceGrid from "@/components/destinations/ExperienceGrid";
 import FeaturedDestinations from "@/components/destinations/FeaturedDestinations";
 import SeasonExplorer from "@/components/destinations/SeasonExplorer";
 import DestinationFAQ from "@/components/destinations/DestinationFAQ";
+import { CustomSections, GallerySection, OverviewSection } from "@/components/destinations/DestinationExtras";
 
 export const sectionRegistry = {
   packages: (section) => <PackageSection section={section} />,
@@ -22,4 +23,7 @@ export const sectionRegistry = {
   "featured-grid": (section) => <FeaturedDestinations content={section} />,
   seasons: (section) => <SeasonExplorer content={section} />,
   faq: (section) => <DestinationFAQ content={section} />,
+  overview: (section) => <OverviewSection content={section} />,
+  gallery: (section) => <GallerySection content={section} />,
+  "custom-sections": (section) => <CustomSections content={section} />,
 };

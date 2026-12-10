@@ -28,7 +28,7 @@ export default function FieldControl({ id, field, value, onChange, invalid = fal
     case "select":
       return (
         <select {...common} value={value ?? ""} onChange={(e) => onChange(e.target.value)} className={`${inputClass} h-10`}>
-          <option value="">Select {field.label.toLowerCase()}</option>
+          <option value="">{field.emptyLabel ?? `Select ${field.label.toLowerCase()}`}</option>
           {field.options.map((option) => (
             <option key={option} value={option}>
               {option}

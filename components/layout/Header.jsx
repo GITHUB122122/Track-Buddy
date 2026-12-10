@@ -11,9 +11,9 @@ import TripPlanner from "@/components/trip-planner/TripPlanner";
 import AuthModal from "@/components/auth/AuthModal";
 import useCustomerSession from "@/components/auth/useCustomerSession";
 import { tripPlanner } from "@/data/tripPlanner";
-import { navLinks, contact } from "@/data/site";
+import { navLinks, contact as defaultContact } from "@/data/site";
 
-export default function Header() {
+export default function Header({ contact = defaultContact }) {
   const [scrolled, setScrolled] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [plannerOpen, setPlannerOpen] = useState(false);
@@ -92,6 +92,7 @@ export default function Header() {
       </header>
 
       <MobileDrawer
+        contact={contact}
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
         onBuildTrip={() => {

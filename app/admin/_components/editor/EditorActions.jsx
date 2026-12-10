@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronLeft, Eye, Info, Save, Send } from "lucide-react";
+import { ChevronLeft, Eye, Info, Loader2, Save, Send } from "lucide-react";
 import AdminButton from "@/app/admin/_components/AdminButton";
 
 const statusStyles = {
@@ -16,7 +16,7 @@ const statusStyles = {
  * and Publish buttons. Saving only updates the local admin session until a backend exists, and the
  * bar says so.
  */
-export default function EditorActions({ title, backHref, backLabel, status, onBack, onSaveDraft, onPreview, onPublish, publishLabel }) {
+export default function EditorActions({ title, backHref, backLabel, status, onBack, onSaveDraft, onPreview, onPublish, publishLabel, saving = null }) {
   return (
     <div className="relative z-30 -mx-4 -mt-6 md:sticky md:top-16 mb-6 border-b border-[#0F2A24]/8 bg-[#F4F6F3]/95 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -38,22 +38,22 @@ export default function EditorActions({ title, backHref, backLabel, status, onBa
         </div>
         <div className="flex flex-col gap-1.5 lg:items-end">
           <div className="flex flex-wrap gap-2">
-            <AdminButton variant="secondary" onClick={onSaveDraft}>
-              <Save aria-hidden="true" className="h-4 w-4" />
-              Save Draft
+            <AdminButton variant="secondary" onClick={onSaveDraft} disabled={!!saving} aria-busy={saving === "Draft"}>
+              {saving === "Draft" ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" /> : <Save aria-hidden="true" className="h-4 w-4" />}
+              {saving === "Draft" ? "Saving" : "Save Draft"}
             </AdminButton>
             <AdminButton variant="secondary" onClick={onPreview}>
               <Eye aria-hidden="true" className="h-4 w-4" />
               Preview
             </AdminButton>
-            <AdminButton variant="accent" onClick={onPublish}>
-              <Send aria-hidden="true" className="h-4 w-4" />
-              {publishLabel}
+            <AdminButton variant="accent" onClick={onPublish} disabled={!!saving} aria-busy={saving === "Published"}>
+              {saving === "Published" ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" /> : <Send aria-hidden="true" className="h-4 w-4" />}
+              {saving === "Published" ? "Publishing" : publishLabel}
             </AdminButton>
           </div>
           <p className="flex items-center gap-1.5 text-xs text-[#0F2A24]/55">
             <Info aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-            Saved in this tab only. Not stored in a database or published to the website yet.
+            Drafts stay private. Publishing updates the website immediately.
           </p>
         </div>
       </div>

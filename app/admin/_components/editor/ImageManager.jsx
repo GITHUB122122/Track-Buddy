@@ -1,15 +1,17 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, GripVertical, ImagePlus, RefreshCw, Trash2 } from "lucide-react";
-import { ACCEPTED_IMAGES, MAX_IMAGE_MB, fileToImage, iconButtonClass, inputClass } from "@/app/admin/_components/editor/editorUtils";
+import { ArrowLeft, ArrowRight, GripVertical, ImagePlus, Loader2, RefreshCw, Trash2 } from "lucide-react";
+import { ACCEPTED_IMAGES, MAX_IMAGE_MB, iconButtonClass, inputClass, mediaToImage } from "@/app/admin/_components/editor/editorUtils";
+import { useAdminStore } from "@/app/admin/_lib/AdminStore";
 
-/* eslint-disable @next/next/no-img-element -- local object URL previews */
+/* eslint-disable @next/next/no-img-element -- previews of stored images */
 
 const hasFiles = (e) => Array.from(e.dataTransfer?.types ?? []).includes("Files");
 
 /**
- * Drag and drop image picker with instant previews. Files stay in the browser as object URLs.
+ * Drag and drop image picker. Picked files are uploaded to the media library right away and the
+ * value keeps their permanent address.
  * Single mode: value is { id, url, name, alt } or null, with Replace, Remove and alt text.
  * Multiple mode: value is an array; images can be reordered by dragging or with the arrow buttons.
  */
@@ -18,19 +20,30 @@ export default function ImageManager({ id, value, onChange, multiple = false, co
   const [dragOver, setDragOver] = useState(false);
   const [dragIndex, setDragIndex] = useState(null);
   const [error, setError] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const { uploadMedia } = useAdminStore();
   const images = multiple ? value ?? [] : value ? [value] : [];
 
-  const addFiles = (fileList) => {
+  const addFiles = async (fileList) => {
+    if (uploading) return;
     const files = Array.from(fileList ?? []);
-    const valid = files.filter((f) => f.type.startsWith("image/") && f.size <= MAX_IMAGE_MB * 1024 * 1024);
+    const valid = files.filter((f) => ACCEPTED_IMAGES.split(",").includes(f.type) && f.size <= MAX_IMAGE_MB * 1024 * 1024);
     setError(
       valid.length < files.length ? `Some files were skipped. Use JPG, PNG, WebP, AVIF or GIF images under ${MAX_IMAGE_MB} MB.` : ""
     );
     if (valid.length === 0) return;
-    if (multiple) {
-      onChange([...images, ...valid.map(fileToImage)]);
-    } else {
-      onChange({ ...fileToImage(valid[0]), alt: value?.alt ?? "" });
+    setUploading(true);
+    try {
+      const { items, errors } = await uploadMedia(multiple ? valid : valid.slice(0, 1));
+      if (errors?.length) setError(errors.join(" "));
+      const uploaded = items.map(mediaToImage);
+      if (uploaded.length === 0) return;
+      if (multiple) onChange([...images, ...uploaded]);
+      else onChange({ ...uploaded[0], alt: value?.alt || uploaded[0].alt });
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -66,6 +79,7 @@ export default function ImageManager({ id, value, onChange, multiple = false, co
       type="file"
       accept={ACCEPTED_IMAGES}
       multiple={multiple}
+      disabled={uploading}
       aria-describedby={describedBy}
       className="sr-only"
       onChange={(e) => {
@@ -91,10 +105,10 @@ export default function ImageManager({ id, value, onChange, multiple = false, co
     >
       {fileInput}
       <span className="grid h-10 w-10 place-items-center rounded-full bg-white text-[#2F7A55] shadow-sm">
-        <ImagePlus aria-hidden="true" className="h-5 w-5" />
+        {uploading ? <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin" /> : <ImagePlus aria-hidden="true" className="h-5 w-5" />}
       </span>
-      <span className="text-sm font-semibold text-[#0F2A24]">
-        {dragOver ? "Drop to add" : multiple ? "Drag photos here or browse" : "Drag a photo here or browse"}
+      <span className="text-sm font-semibold text-[#0F2A24]" aria-live="polite">
+        {uploading ? "Uploading" : dragOver ? "Drop to add" : multiple ? "Drag photos here or browse" : "Drag a photo here or browse"}
       </span>
       <span className="text-xs text-[#0F2A24]/50">JPG, PNG, WebP, AVIF or GIF, up to {MAX_IMAGE_MB} MB</span>
     </label>
@@ -124,10 +138,11 @@ export default function ImageManager({ id, value, onChange, multiple = false, co
               <button
                 type="button"
                 onClick={() => inputRef.current?.click()}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#0F2A24]/15 px-3 text-xs font-semibold text-[#0F2A24] hover:bg-[#F7F9F6]"
+                disabled={uploading}
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#0F2A24]/15 px-3 text-xs font-semibold text-[#0F2A24] hover:bg-[#F7F9F6] disabled:opacity-60"
               >
-                <RefreshCw aria-hidden="true" className="h-3.5 w-3.5" />
-                Replace
+                {uploading ? <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw aria-hidden="true" className="h-3.5 w-3.5" />}
+                {uploading ? "Uploading" : "Replace"}
               </button>
               <button
                 type="button"

@@ -1,0 +1,39 @@
+import mongoose from "mongoose";
+import { ImageSchema, PUBLISH_STATUSES, modelFor, modelOptions, rowSchema } from "./shared.js";
+
+// Trek listing. Editor fields (app/admin/_data/editorSchemas.js trekEditor) plus the card fields the
+// regional trekking pages use (categories, original price, rating), kept from the imported site data.
+const trekSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, trim: true, maxlength: 200 },
+    slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    region: { type: String, default: "", index: true },
+    location: { type: String, default: "" },
+    price: { type: Number, default: null },
+    originalPrice: { type: Number, default: null },
+    duration: { type: String, default: "" },
+    difficulty: { type: String, default: "" },
+    altitude: { type: String, default: "" },
+    season: { type: String, default: "" },
+    summary: { type: String, default: "" },
+    introduction: { type: String, default: "" },
+    cover: { type: ImageSchema, default: null },
+    gallery: { type: [ImageSchema], default: [] },
+    departures: { type: [rowSchema({ date: String, note: String })], default: [] },
+    highlights: { type: [rowSchema({ text: String })], default: [] },
+    itinerary: { type: [rowSchema({ title: String, details: String, distance: String, altitude: String })], default: [] },
+    inclusions: { type: [rowSchema({ text: String })], default: [] },
+    exclusions: { type: [rowSchema({ text: String })], default: [] },
+    faqs: { type: [rowSchema({ question: String, answer: String })], default: [] },
+    categories: { type: [String], default: [] }, // trek explorer filter ids on the region page
+    rating: { type: Number, default: null },
+    reviewCount: { type: Number, default: null },
+    order: { type: Number, default: 0 }, // editorial order of imported treks
+    status: { type: String, enum: PUBLISH_STATUSES, default: "Draft", index: true },
+    sample: { type: String, default: null },
+    importKey: { type: String, unique: true, sparse: true },
+  },
+  modelOptions()
+);
+
+export default modelFor("Trek", trekSchema);

@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Save } from "lucide-react";
+import { Loader2, Save } from "lucide-react";
 import AdminButton from "@/app/admin/_components/AdminButton";
-import { TEMPORARY_NOTE, useAdminStore } from "@/app/admin/_lib/AdminStore";
+import { useAdminStore } from "@/app/admin/_lib/AdminStore";
 
 const sections = [
   {
@@ -48,7 +48,7 @@ const sections = [
       { name: "metaDescription", label: "Default meta description", type: "textarea", full: true },
       { name: "enquiryEmail", label: "Enquiry notification email", type: "email", full: true },
     ],
-    switches: [{ name: "maintenanceMode", label: "Maintenance mode", text: "Show a maintenance notice instead of the website (takes effect once the backend is connected)." }],
+    switches: [{ name: "maintenanceMode", label: "Maintenance mode", text: "Saved for later use. The website does not switch to a maintenance notice yet." }],
   },
 ];
 
@@ -78,7 +78,7 @@ const toggles = [
 const inputClass =
   "block w-full rounded-lg border border-[#0F2A24]/15 bg-white px-3 text-sm text-[#0F2A24] outline-none transition-[border-color,box-shadow] placeholder:text-[#0F2A24]/35 focus:border-[#2F7A55] focus:ring-4 focus:ring-[#2F7A55]/15";
 
-/** Settings screen, editing the shared admin store. Nothing is persisted until a backend is connected. */
+/** Settings screen, saved to MongoDB. Contact details, social links and page defaults update the website. */
 export default function SettingsForm() {
   const { data, saveSettings, notify } = useAdminStore();
   const [values, setValues] = useState(data.settings);
@@ -91,15 +91,27 @@ export default function SettingsForm() {
     setDirty(true);
   };
 
-  const submit = (e) => {
+  const [saving, setSaving] = useState(false);
+
+  const submit = async (e) => {
     e.preventDefault();
+    if (saving) return;
     const found = validate(values);
     setErrors(found);
     const first = Object.keys(found)[0];
     if (first) return document.getElementById(first.replace(".", "-"))?.focus();
-    saveSettings(values);
-    setDirty(false);
-    notify(`Settings saved. ${TEMPORARY_NOTE}`);
+    setSaving(true);
+    try {
+      const saved = await saveSettings(values);
+      setValues(saved);
+      setDirty(false);
+      notify("Settings saved. The website shows the new details on the next page visit.");
+    } catch (err) {
+      notify(err.message, "error");
+      if (err.fieldErrors) setErrors(err.fieldErrors);
+    } finally {
+      setSaving(false);
+    }
   };
 
   const switchRow = (section, t) => {
@@ -178,10 +190,10 @@ export default function SettingsForm() {
       </fieldset>
 
       <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center justify-end gap-3 border-t border-[#0F2A24]/8 bg-[#F4F6F3]/95 px-4 py-3 backdrop-blur-md sm:mx-0 sm:rounded-xl sm:border sm:bg-white/95">
-        <p className="mr-auto text-xs text-[#0F2A24]/55">{dirty ? "You have unsaved changes." : "Changes last until this tab is refreshed."}</p>
+        <p className="mr-auto text-xs text-[#0F2A24]/55">{dirty ? "You have unsaved changes." : "All changes are saved."}</p>
         <AdminButton
           variant="secondary"
-          disabled={!dirty}
+          disabled={!dirty || saving}
           onClick={() => {
             setValues(data.settings);
             setErrors({});
@@ -190,9 +202,9 @@ export default function SettingsForm() {
         >
           Discard changes
         </AdminButton>
-        <AdminButton type="submit">
-          <Save aria-hidden="true" className="h-4 w-4" />
-          Save settings
+        <AdminButton type="submit" disabled={saving} aria-busy={saving}>
+          {saving ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" /> : <Save aria-hidden="true" className="h-4 w-4" />}
+          {saving ? "Saving" : "Save settings"}
         </AdminButton>
       </div>
     </form>

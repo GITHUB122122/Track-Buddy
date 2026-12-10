@@ -1,27 +1,22 @@
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import DestinationPage from "@/components/destinations/DestinationPage";
-import { getDestination, getDestinationSlugs } from "@/data/destinations";
+import { getDestinationPage } from "@/lib/content/public";
 
-// Only slugs registered in data/destinations/index.js exist; anything else is a 404.
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return getDestinationSlugs().map((slug) => ({ slug }));
-}
+// Every published destination in MongoDB has a page here; drafts and unknown slugs are a 404.
 
 export async function generateMetadata({ params }) {
+  await connection();
   const { slug } = await params;
-  const destination = getDestination(slug);
+  const destination = await getDestinationPage(slug);
   if (!destination) return {};
-  return {
-    title: destination.seo?.title ?? `Explore ${destination.name} | Tripophile`,
-    description: destination.seo?.description,
-  };
+  return { title: destination.seo.title, description: destination.seo.description };
 }
 
 export default async function DestinationRoute({ params }) {
+  await connection();
   const { slug } = await params;
-  const destination = getDestination(slug);
+  const destination = await getDestinationPage(slug);
   if (!destination) notFound();
   return <DestinationPage destination={destination} />;
 }

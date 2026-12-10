@@ -11,6 +11,8 @@ const statusTone = {
   Draft: "warning", Pending: "warning", New: "warning", Scheduled: "info", Contacted: "info",
   Archived: "neutral", Hidden: "neutral", Closed: "neutral", Inactive: "neutral", Unused: "neutral",
   Rejected: "danger", Uploaded: "info",
+  // Enquiry email delivery
+  Sent: "success", Sending: "info", "Partly sent": "warning", Failed: "danger", "Not sent": "neutral", "Not recorded": "neutral",
 };
 
 export default function StatusBadge({ status }) {

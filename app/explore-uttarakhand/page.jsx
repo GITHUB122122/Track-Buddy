@@ -1,15 +1,19 @@
 // Original URL for the Uttarakhand page, kept working. Renders the same shared template and data
 // as /destinations/uttarakhand.
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import DestinationPage from "@/components/destinations/DestinationPage";
-import { getDestination } from "@/data/destinations";
+import { getDestinationPage } from "@/lib/content/public";
 
-const destination = getDestination("uttarakhand");
+export async function generateMetadata() {
+  await connection();
+  const destination = await getDestinationPage("uttarakhand");
+  return destination ? { title: destination.seo.title, description: destination.seo.description } : {};
+}
 
-export const metadata = {
-  title: destination.seo.title,
-  description: destination.seo.description,
-};
-
-export default function ExploreUttarakhandPage() {
+export default async function ExploreUttarakhandPage() {
+  await connection();
+  const destination = await getDestinationPage("uttarakhand");
+  if (!destination) notFound();
   return <DestinationPage destination={destination} />;
 }

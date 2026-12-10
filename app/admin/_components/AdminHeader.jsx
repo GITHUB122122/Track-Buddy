@@ -138,7 +138,7 @@ export default function AdminHeader({ admin, onMenu }) {
                     <li key={n.id}>
                       <Link href={n.href} onClick={() => setOpen(false)} className="block px-4 py-3 text-sm text-[#0F2A24]/75 transition-colors hover:bg-[#F7F9F6] hover:text-[#0F2A24]">
                         {n.text}
-                        <span className="mt-0.5 block text-xs text-[#0F2A24]/40">From this session&apos;s admin data</span>
+                        <span className="mt-0.5 block text-xs text-[#0F2A24]/40">From the admin database</span>
                       </Link>
                     </li>
                   ))}

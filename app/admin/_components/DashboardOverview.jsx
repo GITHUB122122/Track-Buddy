@@ -14,7 +14,7 @@ import { Rating, ReviewerCell } from "@/app/admin/_components/managers/ReviewsMa
 import { contentTypes } from "@/app/admin/_data/contentTypes";
 import { sortLatest, useAdminStore } from "@/app/admin/_lib/AdminStore";
 import { formatDate } from "@/app/admin/_components/format";
-import { htmlToText } from "@/app/admin/_lib/sanitizeHtml";
+import { htmlToText } from "@/lib/content/richText";
 import { images } from "@/data/site";
 
 const LIMIT = 5;

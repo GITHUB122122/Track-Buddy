@@ -3,7 +3,8 @@ import ContactMethods from "@/components/contact/ContactMethods";
 import ContactInformation from "@/components/contact/ContactInformation";
 import ContactForm from "@/components/contact/ContactForm";
 import ContactCTA from "@/components/contact/ContactCTA";
-import { contactCta, contactHero, contactInfo, contactMethods, enquiryForm } from "@/data/contact";
+import { buildContactInfo, buildContactMethods, contactCta, contactDetails, contactHero, enquiryForm } from "@/data/contact";
+import { getPublicSettings } from "@/lib/content/public";
 
 export const metadata = {
   title: "Contact Us | Tripophile",
@@ -11,7 +12,12 @@ export const metadata = {
     "Get in touch with Tripophile to discuss Himalayan treks, destination tours, group travel and your next adventure.",
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  // Phone, email, address and WhatsApp come from the admin Settings (defaults: data/contact.js).
+  const { contact } = await getPublicSettings();
+  const details = { ...contactDetails, ...Object.fromEntries(Object.entries(contact).filter(([, v]) => v)) };
+  const contactMethods = buildContactMethods(details);
+  const contactInfo = buildContactInfo(details);
   return (
     <>
       <ContactHero content={contactHero} />

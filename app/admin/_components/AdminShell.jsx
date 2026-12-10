@@ -9,7 +9,7 @@ import { AdminStoreProvider } from "@/app/admin/_lib/AdminStore";
 const STORAGE_KEY = "tripophile-admin-sidebar";
 
 /** Admin layout frame: shared admin store, sidebar, sticky header, content area and footer. */
-export default function AdminShell({ admin, children, footer }) {
+export default function AdminShell({ admin, initialData, children, footer }) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -34,7 +34,7 @@ export default function AdminShell({ admin, children, footer }) {
   }, [mobileOpen]);
 
   // The preview frame (/admin/preview) renders the public page on its own, without admin chrome.
-  if (pathname?.startsWith("/admin/preview")) return <AdminStoreProvider>{children}</AdminStoreProvider>;
+  if (pathname?.startsWith("/admin/preview")) return <AdminStoreProvider initialData={initialData}>{children}</AdminStoreProvider>;
 
   const toggle = () => {
     const next = !collapsed;
@@ -43,7 +43,7 @@ export default function AdminShell({ admin, children, footer }) {
   };
 
   return (
-    <AdminStoreProvider>
+    <AdminStoreProvider initialData={initialData}>
       <div className="flex min-h-dvh bg-[#F4F6F3] text-[#0F2A24]">
         <AdminSidebar collapsed={collapsed} onToggle={toggle} mobileOpen={mobileOpen} onMobileClose={() => setMobileOpen(false)} />
         <div className="flex min-w-0 flex-1 flex-col">

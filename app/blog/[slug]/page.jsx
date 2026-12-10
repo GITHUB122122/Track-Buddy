@@ -1,27 +1,22 @@
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import BlogDetailPage from "@/components/blog/BlogDetailPage";
-import { getArticle, getArticleSlugs } from "@/data/blog";
+import { getLatestArticles, getPublishedArticle } from "@/lib/content/public";
 
-// Only slugs in data/blog.js exist; anything else is a 404.
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return getArticleSlugs().map((slug) => ({ slug }));
-}
+// Every published article in MongoDB has a page here; drafts and unknown slugs are a 404.
 
 export async function generateMetadata({ params }) {
+  await connection();
   const { slug } = await params;
-  const article = getArticle(slug);
+  const article = await getPublishedArticle(slug);
   if (!article) return {};
-  return {
-    title: article.seo.title,
-    description: article.seo.description,
-  };
+  return { title: article.seo.title, description: article.seo.description };
 }
 
 export default async function BlogArticleRoute({ params }) {
+  await connection();
   const { slug } = await params;
-  const article = getArticle(slug);
+  const article = await getPublishedArticle(slug);
   if (!article) notFound();
-  return <BlogDetailPage article={article} />;
+  return <BlogDetailPage article={article} latest={await getLatestArticles(slug)} />;
 }

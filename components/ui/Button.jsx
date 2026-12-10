@@ -7,6 +7,11 @@ const variants = {
     base: "bg-[#F2B441] text-[#0F2A24] hover:text-[#F2B441]",
     fill: "bg-[#0F2A24]",
   },
+  // Golden pill that turns forest green with white text and icons on hover (card calls to action).
+  cta: {
+    base: "bg-[#F2B441] text-[#0F2A24] hover:text-white",
+    fill: "bg-[#0F2A24]",
+  },
   dark: {
     base: "bg-[#0F2A24] text-white hover:text-[#0F2A24]",
     fill: "bg-[#F2B441]",
@@ -44,13 +49,16 @@ export default function Button({
   ...props
 }) {
   const v = variants[variant] ?? variants.primary;
-  const classes = `group relative inline-flex cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-full font-semibold tracking-wide transition-colors duration-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F2B441] ${v.base} ${sizes[size]} ${className}`;
+  // The fill uses the named group "btn", so it only reacts to hovering the button itself. A plain
+  // group-hover would also fire when a surrounding card (also a "group") is hovered, sliding the fill
+  // in while the text keeps its default colour, which made the label invisible.
+  const classes = `group group/btn relative inline-flex cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-full font-semibold tracking-wide transition-colors duration-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F2B441] ${v.base} ${sizes[size]} ${className}`;
 
   const inner = (
     <>
       <span
         aria-hidden="true"
-        className={`absolute inset-0 -translate-x-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0 ${v.fill}`}
+        className={`absolute inset-0 -translate-x-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/btn:translate-x-0 ${v.fill}`}
       />
       <span className="relative z-10 inline-flex items-center gap-2">{children}</span>
     </>

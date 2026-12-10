@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "create-admin": "node --env-file=.env.local --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/create-admin.mjs"
+    "create-admin": "node --env-file=.env.local --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/create-admin.mjs",
+    "migrate-content": "node --env-file=.env.local --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/lib/register-alias.mjs scripts/migrate-content.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -14,6 +15,7 @@
     "lucide-react": "latest",
     "mongoose": "^9.13.3",
     "next": "^16.3.0",
+    "nodemailer": "^10.6.6",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },
