@@ -2,21 +2,22 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { ArrowDown, CalendarDays, Compass, MapPin, Mountain, Search, Star } from "lucide-react";
+import { ArrowRight, CalendarDays, Compass, MapPin, Search } from "lucide-react";
 import Button from "@/components/ui/Button";
 import CustomSelect from "@/components/ui/CustomSelect";
+import HeroFeaturedCarousel from "@/components/home/HeroFeaturedCarousel";
 import { images } from "@/data/site";
 
 const fields = [
   {
     name: "where",
-    label: "Where to?",
+    label: "Destination",
     icon: MapPin,
     options: ["Anywhere in the Himalaya", "Uttarakhand", "Himachal Pradesh", "Kashmir", "Ladakh", "Nepal", "Bhutan"],
   },
   {
     name: "when",
-    label: "When?",
+    label: "Month",
     icon: CalendarDays,
     options: ["Any month", "December", "January", "February", "March", "April", "May", "June"],
   },
@@ -28,7 +29,7 @@ const fields = [
   },
 ];
 
-export default function HeroSection() {
+export default function HeroSection({ featured = [] }) {
   const [values, setValues] = useState({ where: fields[0].options[0], when: fields[1].options[0], style: fields[2].options[0] });
 
   const onSubmit = (e) => {
@@ -37,71 +38,62 @@ export default function HeroSection() {
   };
 
   return (
-    <section className="relative">
-      <div className="relative flex min-h-[100svh] items-end overflow-hidden bg-[#0F2A24] pb-40 pt-32 sm:pb-44 lg:items-center lg:pb-36">
-        <Image src={images.hero} alt="Sunrise over a Himalayan ridge" fill priority sizes="100vw" className="object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0B1412]/90 via-[#0B1412]/55 to-[#0B1412]/10" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0B1412]/80 via-transparent to-[#0B1412]/40" />
+    <section className="relative bg-[#0F2A24]">
+      <div className="relative flex min-h-[100svh] flex-col overflow-hidden bg-[#0F2A24] pt-21 pb-40 md:pb-14 lg:min-h-[max(680px,calc(100svh-44px))]">
+        <Image
+          src={images.himalayaRange}
+          alt="Snow covered Himalayan range under evening cloud"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-[center_30%]"
+        />
+        {/* One light scrim for the text column, a soft top fade for the header and a short bottom fade.
+            Small screens get an even tint because the text spans the full width there. */}
+        <div aria-hidden="true" className="absolute inset-0 bg-[#081411]/45 lg:bg-transparent" />
+        <div aria-hidden="true" className="absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(8,20,17,0.62)_0%,rgba(8,20,17,0.38)_38%,rgba(8,20,17,0)_68%)] lg:block" />
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-36 bg-[linear-gradient(180deg,rgba(8,20,17,0.35),rgba(8,20,17,0))]" />
+        <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(0deg,rgba(8,20,17,0.45)_0%,rgba(8,20,17,0)_26%)]" />
 
-        <div className="relative mx-auto grid w-full max-w-7xl items-end gap-10 px-5 sm:px-8 lg:grid-cols-[1.4fr_1fr]">
-          <div className="animate-fade-up">
-            <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-white backdrop-blur-md">
-              <Mountain className="h-4 w-4 text-[#F2B441]" />
+        <div className="relative mx-auto grid w-full max-w-7xl flex-1 gap-10 px-5 sm:px-8 lg:grid-cols-12">
+          <div className="animate-fade-up self-center py-10 lg:col-span-7 lg:pb-24">
+            <p className="flex items-center gap-3 text-[11.5px] font-semibold uppercase tracking-[0.22em] text-white/85">
+              <span aria-hidden="true" className="h-px w-8 bg-[#F2B441]" />
               Small group Himalayan adventures
             </p>
-            <h1 className="font-display text-5xl leading-[0.98] font-medium tracking-tight text-white sm:text-6xl md:text-7xl xl:text-[5.75rem]">
+            <h1 className="mt-6 text-[44px] font-semibold! leading-[1.04] tracking-[-0.025em] text-white sm:text-6xl lg:text-[72px]">
               Walk where the <br className="hidden sm:block" />
-              <em className="font-normal italic text-[#F2B441]">maps go quiet.</em>
+              maps go <span className="text-[#F2B441]">quiet.</span>
             </h1>
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-white/75 sm:text-lg">
+            <p className="mt-6 max-w-[500px] text-base leading-[1.7] text-white/90 sm:text-[17.5px]">
               Handpicked trails, certified leaders and groups capped at fourteen. Every Tripophile trek is planned
               like an expedition, and feels like a trip with old friends.
             </p>
-            <div className="mt-9 flex flex-wrap items-center gap-4">
-              <Button href="#trips" size="lg">
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <Button href="#trips" size="hero" shape="square">
                 Explore treks
+                <ArrowRight aria-hidden="true" className="h-4 w-4" strokeWidth={2.4} />
               </Button>
-              <Button href="#experiences" variant="outline" size="lg">
+              <Button href="#experiences" variant="outline" size="hero" shape="square">
                 How we travel
               </Button>
             </div>
           </div>
 
-          {/* Floating next-departure card */}
-          <div className="hidden justify-end lg:flex">
-            <div className="w-full max-w-xs animate-fade-up rounded-3xl border border-white/15 bg-white/10 p-5 text-white backdrop-blur-xl [animation-delay:200ms]">
-              <div className="relative mb-4 aspect-[4/3] overflow-hidden rounded-2xl">
-                <Image src={images.snowRidge} alt="Snow trail on Kedarkantha" fill sizes="320px" className="object-cover" />
-                <span className="absolute left-3 top-3 rounded-full bg-[#F2B441] text-[#0F2A24] px-3 py-1 text-[11px] font-bold uppercase tracking-wider">
-                  4 seats left
-                </span>
-              </div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#F2B441]">Next departure · 12 Dec</p>
-              <p className="mt-1 font-display text-2xl">Kedarkantha Winter Trek</p>
-              <div className="mt-3 flex items-center justify-between text-sm text-white/75">
-                <span>6D / 5N · 12,500 ft</span>
-                <span className="flex items-center gap-1">
-                  <Star className="h-4 w-4 fill-[#F2B441] text-[#F2B441]" /> 4.9
-                </span>
-              </div>
+          {/* Featured carousel: published treks and destinations from MongoDB */}
+          {featured.length > 0 && (
+            <div className="hidden animate-fade-up justify-end self-end pb-12 [animation-delay:200ms] lg:col-span-5 lg:flex">
+              <HeroFeaturedCarousel slides={featured} />
             </div>
-          </div>
+          )}
         </div>
-
-        <a
-          href="#trips"
-          aria-label="Scroll to trips"
-          className="absolute bottom-44 right-8 hidden h-12 w-12 place-items-center rounded-full border border-white/25 text-white transition-colors hover:border-[#F2B441] hover:text-[#F2B441] xl:grid"
-        >
-          <ArrowDown className="h-5 w-5 animate-bounce" />
-        </a>
       </div>
 
-      {/* Search bar overlapping the hero edge */}
-      <div className="relative z-10 mx-auto -mt-28 max-w-6xl px-5 sm:px-8">
+      {/* Search bar on the hero edge */}
+      <div className="relative z-20 mx-auto -mt-28 max-w-7xl px-5 sm:px-8 md:-mt-11 md:pb-6 lg:pb-8">
         <form
           onSubmit={onSubmit}
-          className="grid gap-2 rounded-[28px] bg-white p-3 shadow-[0_40px_80px_-40px_rgba(15,42,36,0.55)] md:grid-cols-[1fr_1fr_1fr_auto] md:gap-0 md:rounded-full md:p-2"
+          className="grid gap-1 rounded-[20px] bg-white p-2.5 shadow-[0_30px_60px_-30px_rgba(8,20,17,0.45)] ring-1 ring-[#0F2A24]/5 md:grid-cols-[1fr_1fr_1fr_auto] md:gap-0 md:p-0"
         >
           {fields.map(({ name, label, icon, options }, i) => (
             <CustomSelect
@@ -112,14 +104,22 @@ export default function HeroSection() {
               options={options}
               value={values[name]}
               onChange={(value) => setValues((v) => ({ ...v, [name]: value }))}
-              className={i > 0 ? "md:border-l md:border-[#0F2A24]/10" : ""}
-              triggerClassName="rounded-2xl px-4 py-3 transition-colors hover:bg-[#F7F9F6] md:rounded-full md:px-6"
+              className={
+                i > 0
+                  ? "md:before:absolute md:before:inset-y-5 md:before:left-0 md:before:w-px md:before:bg-[#0F2A24]/10"
+                  : ""
+              }
+              triggerClassName={`rounded-xl px-4 py-3 transition-colors hover:bg-[#F7F9F6] md:h-22 md:rounded-none md:px-7 ${
+                i === 0 ? "md:rounded-l-[20px]" : ""
+              }`}
             />
           ))}
-          <Button type="submit" variant="dark" size="lg" className="md:ml-2">
-            <Search className="h-4 w-4" />
-            Find my trek
-          </Button>
+          <div className="md:p-3 md:pl-2">
+            <Button type="submit" variant="dark" size="search" shape="square" className="w-full">
+              <Search aria-hidden="true" className="h-[18px] w-[18px]" strokeWidth={2.2} />
+              Find my trek
+            </Button>
+          </div>
         </form>
       </div>
     </section>

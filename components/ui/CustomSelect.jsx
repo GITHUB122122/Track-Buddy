@@ -117,24 +117,24 @@ export default function CustomSelect({ label, value, options, onChange, icon: Ic
         aria-activedescendant={open ? optionId(active) : undefined}
         onClick={() => (open ? setOpen(false) : openList())}
         onKeyDown={onKeyDown}
-        className={`flex w-full cursor-pointer items-center gap-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-[#F2B441] ${triggerClassName}`}
+        className={`flex w-full cursor-pointer items-center gap-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-[#F2B441] ${triggerClassName}`}
       >
         {Icon && (
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#F7F9F6] text-[#0F2A24]">
-            <Icon aria-hidden="true" className="h-4 w-4" />
+          <span className="grid h-6 w-6 shrink-0 place-items-center text-[#2F7A55]">
+            <Icon aria-hidden="true" className="h-5 w-5" strokeWidth={1.8} />
           </span>
         )}
         <span className="flex min-w-0 flex-1 flex-col">
-          <span id={labelId} className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#0F2A24]/50">
+          <span id={labelId} className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0F2A24]/65">
             {label}
           </span>
-          <span id={valueId} className="truncate py-px text-sm font-semibold text-[#0F2A24]">
+          <span id={valueId} className="mt-0.5 truncate text-[15px] font-medium text-[#0F2A24]">
             {value}
           </span>
         </span>
         <ChevronDown
           aria-hidden="true"
-          className={`h-4 w-4 shrink-0 text-[#0F2A24] transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
+          className={`h-4 w-4 shrink-0 text-[#0F2A24]/50 transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
         />
       </button>
 
@@ -144,7 +144,7 @@ export default function CustomSelect({ label, value, options, onChange, icon: Ic
         role="listbox"
         aria-labelledby={labelId}
         tabIndex={-1}
-        className={`absolute top-full left-0 z-30 mt-2 max-h-72 w-full min-w-[15rem] origin-top overflow-y-auto rounded-2xl border border-[#0F2A24]/10 bg-white p-1.5 shadow-[0_24px_50px_-20px_rgba(15,42,36,0.45)] transition-[opacity,translate,scale,visibility] duration-200 ease-out motion-reduce:transition-none ${
+        className={`absolute top-full left-0 z-30 mt-2 max-h-72 w-full min-w-[15rem] origin-top overflow-y-auto rounded-[10px] border border-[#0F2A24]/10 bg-white p-1.5 shadow-[0_24px_50px_-20px_rgba(15,42,36,0.45)] transition-[opacity,translate,scale,visibility] duration-200 ease-out motion-reduce:transition-none ${
           open ? "visible translate-y-0 scale-100 opacity-100" : "invisible -translate-y-1 scale-[0.98] opacity-0"
         }`}
       >
@@ -159,7 +159,7 @@ export default function CustomSelect({ label, value, options, onChange, icon: Ic
               onMouseDown={(e) => e.preventDefault()}
               onMouseMove={() => active !== i && setActive(i)}
               onClick={() => choose(i)}
-              className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-sm text-[#0F2A24] transition-colors ${
+              className={`flex cursor-pointer items-center justify-between gap-3 rounded-md px-3.5 py-2.5 text-sm text-[#0F2A24] transition-colors ${
                 i === active ? "bg-[#2F7A55]/10" : ""
               } ${selected ? "font-semibold" : "font-medium"}`}
             >

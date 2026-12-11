@@ -7,6 +7,8 @@ const img = (id, w = 1600) =>
 
 export const images = {
   hero: img("photo-1464822759023-fed622ff2c3b", 2400),
+  // Homepage hero: snow covered Himalayan range in evening light (Unsplash, free licence).
+  himalayaRange: img("photo-1621617249658-f7541ef42a93", 2400),
   peakClouds: img("photo-1506905925346-21bda4d32df4"),
   valleyLight: img("photo-1469474968028-56623f02e42e"),
   alpineLake: img("photo-1501785888041-af3ef285b470"),
@@ -279,35 +281,35 @@ export const experiences = [
   {
     title: "Alpine Trekking",
     text: "Multiday trails through oak forests, meadows and high passes, the heart of what we do.",
-    meta: "4 – 11 days",
+    meta: "4 to 11 days",
     tags: ["Meadows", "Passes", "Summits"],
     image: images.hikers,
   },
   {
     title: "Snow Expeditions",
     text: "Winter summits with crampons, gaiters and the quietest campsites of the year.",
-    meta: "5 – 8 days",
+    meta: "5 to 8 days",
     tags: ["Microspikes", "Winter camps"],
     image: images.snowRidge,
   },
   {
     title: "Himalayan Road Trips",
     text: "Spiti, Ladakh and the high deserts, by SUV or on two wheels with a backup vehicle.",
-    meta: "7 – 12 days",
+    meta: "7 to 12 days",
     tags: ["Bike", "SUV", "High desert"],
     image: images.mountainRoad,
   },
   {
     title: "Lakeside Camping",
     text: "Slow weekends by glacial lakes. Bonfires, stargazing and zero network.",
-    meta: "2 – 3 days",
+    meta: "2 to 3 days",
     tags: ["Bonfire", "Stargazing"],
     image: images.forestLake,
   },
   {
     title: "Summit Climbs",
     text: "Technical peaks for experienced trekkers, with rope work and certified guides.",
-    meta: "9 – 14 days",
+    meta: "9 to 14 days",
     tags: ["Rope work", "6,000 m peaks"],
     image: images.climber,
   },
