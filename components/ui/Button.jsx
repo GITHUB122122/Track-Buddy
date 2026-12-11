@@ -34,6 +34,16 @@ const sizes = {
   sm: "h-10 px-5 text-sm",
   md: "h-12 px-6 text-sm",
   lg: "h-14 px-8 text-base",
+  // Header and hero redesign sizes
+  nav: "h-11 px-5 text-sm",
+  hero: "h-12 px-6 text-[15px]",
+  search: "h-14 px-8 text-[15px] md:h-16",
+};
+
+// pill: the original fully rounded button. square: soft 12px corners used by the redesigned header and hero.
+const shapes = {
+  pill: "rounded-full tracking-wide",
+  square: "rounded-xl",
 };
 
 /**
@@ -44,6 +54,7 @@ export default function Button({
   href,
   variant = "primary",
   size = "md",
+  shape = "pill",
   className = "",
   children,
   ...props
@@ -52,7 +63,7 @@ export default function Button({
   // The fill uses the named group "btn", so it only reacts to hovering the button itself. A plain
   // group-hover would also fire when a surrounding card (also a "group") is hovered, sliding the fill
   // in while the text keeps its default colour, which made the label invisible.
-  const classes = `group group/btn relative inline-flex cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-full font-semibold tracking-wide transition-colors duration-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F2B441] ${v.base} ${sizes[size]} ${className}`;
+  const classes = `group group/btn relative inline-flex cursor-pointer items-center justify-center gap-2 overflow-hidden font-semibold transition-colors duration-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F2B441] ${shapes[shape] ?? shapes.pill} ${v.base} ${sizes[size] ?? sizes.md} ${className}`;
 
   const inner = (
     <>

@@ -42,12 +42,12 @@ export default function Dropdown({ item }) {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-haspopup="true"
-        className={`flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-colors ${
-          open ? "text-[#F2B441]" : "text-white/85 hover:text-white"
+        className={`flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-2 text-[14.5px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-[#F2B441] ${
+          open ? "text-[#F2B441]" : "text-white/90 hover:text-white"
         }`}
       >
         {item.label}
-        <ChevronDown className={`h-4 w-4 transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
+        <ChevronDown aria-hidden="true" className={`h-3.5 w-3.5 opacity-70 transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
       </button>
 
       <div
@@ -55,7 +55,7 @@ export default function Dropdown({ item }) {
           open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0"
         }`}
       >
-        <div className={`grid ${item.columns.length > 1 ? "grid-cols-[1fr_1fr_220px]" : "grid-cols-[1fr_220px]"} gap-6 rounded-3xl border border-[#0F2A24]/5 bg-[#F7F9F6] p-6 shadow-[0_30px_80px_-30px_rgba(15,42,36,0.55)]`}>
+        <div className={`grid ${item.columns.length > 1 ? "grid-cols-[1fr_1fr_220px]" : "grid-cols-[1fr_220px]"} gap-6 rounded-[10px] border border-[#0F2A24]/5 bg-[#F7F9F6] p-6 shadow-[0_30px_80px_-30px_rgba(15,42,36,0.55)]`}>
           {item.columns.map((col) => (
             <div key={col.title}>
               <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.2em] text-[#2F7A55]">{col.title}</p>
@@ -65,7 +65,7 @@ export default function Dropdown({ item }) {
                     <Link
                       href={link.href}
                       onClick={() => setOpen(false)}
-                      className="group/link flex cursor-pointer items-center justify-between rounded-lg px-2 py-1.5 text-sm text-[#0F2A24]/80 transition-colors hover:bg-white hover:text-[#0F2A24]"
+                      className="group/link flex cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-sm text-[#0F2A24]/80 transition-colors hover:bg-white hover:text-[#0F2A24]"
                     >
                       {link.label}
                       <ArrowUpRight className="h-3.5 w-3.5 opacity-0 transition-opacity group-hover/link:opacity-100" />
@@ -80,7 +80,7 @@ export default function Dropdown({ item }) {
             <Link
               href={item.feature.href}
               onClick={() => setOpen(false)}
-              className="group/feat relative flex min-h-[220px] flex-col justify-end overflow-hidden rounded-2xl p-4"
+              className="group/feat relative flex min-h-[220px] flex-col justify-end overflow-hidden rounded-md p-4"
             >
               <Image
                 src={item.feature.image}

@@ -33,17 +33,19 @@ export default function Header({ contact = defaultContact }) {
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
-          scrolled
-            ? "bg-[#0F2A24]/90 py-3 shadow-[0_10px_40px_-20px_rgba(0,0,0,0.6)] backdrop-blur-xl"
-            : "bg-transparent py-5"
+        className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-500 ${
+          scrolled ? "bg-[#0F2A24]/95 shadow-[0_10px_40px_-20px_rgba(0,0,0,0.6)] backdrop-blur-sm" : "bg-transparent"
         }`}
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 sm:px-8">
-          <Logo />
+        <div
+          className={`mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 transition-[height] duration-500 sm:px-8 ${
+            scrolled ? "h-18" : "h-21"
+          }`}
+        >
+          <Logo compact />
 
           <nav aria-label="Main" className="hidden lg:block">
-            <ul className="flex items-center gap-1">
+            <ul className="flex items-center gap-3 xl:gap-5">
               {navLinks.map((item) =>
                 item.columns ? (
                   <li key={item.label}>
@@ -53,7 +55,7 @@ export default function Header({ contact = defaultContact }) {
                   <li key={item.label}>
                     <Link
                       href={item.href}
-                      className="relative rounded-full px-4 py-2 text-sm font-medium text-white/85 transition-colors hover:text-white after:absolute after:bottom-1 after:left-4 after:right-4 after:h-px after:origin-left after:scale-x-0 after:bg-[#F2B441] after:transition-transform after:duration-300 hover:after:scale-x-100"
+                      className="relative block rounded-[6px] px-3 py-2 text-[14.5px] font-medium text-white/90 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-[#F2B441] after:absolute after:bottom-1 after:left-3 after:right-3 after:h-px after:origin-left after:scale-x-0 after:bg-[#F2B441] after:transition-transform after:duration-300 hover:after:scale-x-100"
                     >
                       {item.label}
                     </Link>
@@ -63,18 +65,16 @@ export default function Header({ contact = defaultContact }) {
             </ul>
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 xl:gap-7">
             <a
               href={`tel:${contact.phone.replace(/\s/g, "")}`}
-              className="hidden items-center gap-2 text-sm font-medium text-white/85 transition-colors hover:text-white xl:flex"
+              className="hidden items-center gap-2 whitespace-nowrap text-[14.5px] font-medium text-white/90 transition-colors hover:text-white xl:flex"
             >
-              <span className="grid h-9 w-9 place-items-center rounded-full border border-white/20">
-                <Phone className="h-4 w-4" />
-              </span>
+              <Phone className="h-4 w-4 text-[#F2B441]" aria-hidden="true" />
               {contact.phone}
             </a>
             <div className="hidden sm:block">
-              <Button type="button" size="sm" className="whitespace-nowrap" aria-haspopup="dialog" onClick={buildTrip}>
+              <Button type="button" size="nav" shape="square" className="whitespace-nowrap" aria-haspopup="dialog" onClick={buildTrip}>
                 Build My Trip
               </Button>
             </div>
@@ -83,11 +83,15 @@ export default function Header({ contact = defaultContact }) {
               onClick={() => setDrawerOpen(true)}
               aria-label="Open menu"
               aria-expanded={drawerOpen}
-              className="grid h-11 w-11 place-items-center rounded-full border border-white/25 text-white transition-colors hover:border-[#F2B441] hover:text-[#F2B441] lg:hidden"
+              className="grid h-11 w-11 place-items-center rounded-xl border border-white/25 text-white transition-colors hover:border-[#F2B441] hover:text-[#F2B441] lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
           </div>
+        </div>
+        {/* Hairline under the transparent header; hidden once the solid bar appears. */}
+        <div aria-hidden="true" className={`mx-auto max-w-7xl px-5 transition-opacity duration-500 sm:px-8 ${scrolled ? "opacity-0" : "opacity-100"}`}>
+          <div className="h-px bg-white/15" />
         </div>
       </header>
 

@@ -26,7 +26,7 @@ export default function BrandStats({ stats }) {
 
   return (
     <section aria-label="Tripophile at a glance" className="relative -mt-48 bg-[#0F2A24] pt-48 text-white md:mt-0 md:pt-0">
-      <ul className="mx-auto grid max-w-7xl grid-cols-2 gap-y-8 px-5 py-7 sm:px-8 md:grid-cols-4 md:gap-y-0 md:py-7">
+      <ul className="mx-auto grid max-w-7xl grid-cols-2 gap-y-10 px-5 pt-10 pb-12 sm:px-8 md:grid-cols-4 md:gap-y-0 md:pt-8 md:pb-14 lg:pb-16">
         {stats.map((stat) => {
           const Icon = icons[stat.icon];
           return (

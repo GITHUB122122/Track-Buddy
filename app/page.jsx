@@ -12,13 +12,16 @@ import Testimonials from "@/components/home/Testimonials";
 import TravelStories from "@/components/home/TravelStories";
 import CTASection from "@/components/home/CTASection";
 import { getApprovedReviews } from "@/lib/content/public";
+import { getHeroFeatured } from "@/lib/content/heroFeatured";
 
 export default async function HomePage() {
   await connection(); // testimonials are the approved reviews in MongoDB
+  // Hero carousel: published treks and destinations. A database problem hides the card, not the page.
+  const featured = await getHeroFeatured().catch(() => []);
   const testimonials = (await getApprovedReviews()).slice(0, 6).map((r) => ({ name: r.author, quote: r.text, trip: r.trip }));
   return (
     <>
-      <HeroSection />
+      <HeroSection featured={featured} />
       <BrandStats stats={brandStats} />
       <TrailMarquee />
       <FeaturedTrips />
