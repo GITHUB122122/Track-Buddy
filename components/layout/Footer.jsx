@@ -18,7 +18,7 @@ export default function Footer({ contact = defaultContact, social = {} }) {
       </p>
 
       <div className="relative mx-auto max-w-7xl px-5 pt-20 pb-10 sm:px-8 lg:pt-28">
-        <div className="grid gap-14 lg:grid-cols-[1.3fr_2fr]">
+        <div className="grid gap-14 md:grid-cols-2 md:gap-10 lg:grid-cols-[1.3fr_2fr] lg:gap-14">
           <div>
             <Logo />
             <p className="mt-6 max-w-sm leading-relaxed text-white/60">
@@ -45,7 +45,7 @@ export default function Footer({ contact = defaultContact, social = {} }) {
             <SocialIcons className="mt-8" links={social} />
           </div>
 
-          <div className="grid grid-cols-2 gap-10 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-10">
             {footerLinks.map((group) => (
               <div key={group.title}>
                 <p className="mb-5 text-xs font-bold uppercase tracking-[0.25em] text-[#F2B441]">{group.title}</p>

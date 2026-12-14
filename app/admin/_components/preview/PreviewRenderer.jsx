@@ -6,9 +6,10 @@ import DestinationPreview from "@/app/admin/_components/preview/DestinationPrevi
 import BlogPreview from "@/app/admin/_components/preview/BlogPreview";
 import ReviewPreview from "@/app/admin/_components/preview/ReviewPreview";
 import TeamPreview from "@/app/admin/_components/preview/TeamPreview";
+import TrekRegionPreview from "@/app/admin/_components/preview/TrekRegionPreview";
 import { PREVIEW_KEY } from "@/app/admin/_components/editor/PreviewPanel";
 
-const templates = { trek: TrekPreview, destination: DestinationPreview, blog: BlogPreview, review: ReviewPreview, team: TeamPreview };
+const templates = { trek: TrekPreview, destination: DestinationPreview, blog: BlogPreview, review: ReviewPreview, team: TeamPreview, trekRegion: TrekRegionPreview };
 
 const readPreview = () => {
   try {

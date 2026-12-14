@@ -12,8 +12,11 @@ import AuthModal from "@/components/auth/AuthModal";
 import useCustomerSession from "@/components/auth/useCustomerSession";
 import { tripPlanner } from "@/data/tripPlanner";
 import { navLinks, contact as defaultContact } from "@/data/site";
+import { withMenus } from "@/lib/content/navigation";
 
-export default function Header({ contact = defaultContact }) {
+export default function Header({ contact = defaultContact, trekNav = null, destinationNav = null }) {
+  // Static links come from data/site.js; Treks and Destinations from MongoDB (app/layout.jsx).
+  const links = withMenus(navLinks, { treks: trekNav, destinations: destinationNav });
   const [scrolled, setScrolled] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [plannerOpen, setPlannerOpen] = useState(false);
@@ -46,7 +49,7 @@ export default function Header({ contact = defaultContact }) {
 
           <nav aria-label="Main" className="hidden lg:block">
             <ul className="flex items-center gap-3 xl:gap-5">
-              {navLinks.map((item) =>
+              {links.map((item) =>
                 item.columns ? (
                   <li key={item.label}>
                     <Dropdown item={item} />
@@ -97,6 +100,7 @@ export default function Header({ contact = defaultContact }) {
 
       <MobileDrawer
         contact={contact}
+        links={links}
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
         onBuildTrip={() => {

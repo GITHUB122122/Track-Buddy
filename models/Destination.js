@@ -12,6 +12,7 @@ const destinationSchema = new mongoose.Schema(
     name: { type: String, required: true, trim: true, maxlength: 200 },
     slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
     region: { type: String, default: "" },
+    trekRegion: { type: String, default: "" }, // trek region shown in the trek carousel (empty: match the name)
     location: { type: String, default: "" },
     heroImage: { type: ImageSchema, default: null },
     gallery: { type: [ImageSchema], default: [] },
@@ -29,6 +30,11 @@ const destinationSchema = new mongoose.Schema(
     experiences: { type: [imageRow({ title: String, text: String })], default: [] },
     faqs: { type: [rowSchema({ question: String, answer: String })], default: [] },
     customSections: { type: [rowSchema({ heading: String, body: String })], default: [] },
+    // Header Destinations menu: the column it is listed in, and whether it is the menu's featured card.
+    // Older records without a category are listed under India, where the static menu placed them.
+    navCategory: { type: String, enum: ["India", "Beyond Borders"], default: "India" },
+    navFeatured: { type: Boolean, default: false },
+    navTagline: { type: String, default: "" },
     // Imported page structure: hero slides, section order and unmanaged sections (see lib/content/destinations.js).
     layout: { type: mongoose.Schema.Types.Mixed, default: null },
     seo: { type: mongoose.Schema.Types.Mixed, default: null },

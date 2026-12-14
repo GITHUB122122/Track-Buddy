@@ -6,7 +6,16 @@ import Link from "next/link";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 
 /** Desktop mega-menu: opens on hover, click or keyboard; closes on Escape or outside click. */
+// Panel size by column count and whether a featured card is shown (menus without one stay compact).
+const LAYOUTS = {
+  "2-feature": { width: "w-[640px]", grid: "grid-cols-[1fr_1fr_220px]" },
+  "1-feature": { width: "w-[460px]", grid: "grid-cols-[1fr_220px]" },
+  "2-plain": { width: "w-[420px]", grid: "grid-cols-2" },
+  "1-plain": { width: "w-[240px]", grid: "grid-cols-1" },
+};
+
 export default function Dropdown({ item }) {
+  const layout = LAYOUTS[`${item.columns.length > 1 ? 2 : 1}-${item.feature ? "feature" : "plain"}`];
   const [open, setOpen] = useState(false);
   const wrapRef = useRef(null);
   const closeTimer = useRef(null);
@@ -51,15 +60,15 @@ export default function Dropdown({ item }) {
       </button>
 
       <div
-        className={`absolute left-1/2 top-full ${item.columns.length > 1 ? "w-[640px]" : "w-[460px]"} -translate-x-1/2 pt-4 transition-all duration-300 ${
+        className={`absolute left-1/2 top-full ${layout.width} -translate-x-1/2 pt-4 transition-all duration-300 ${
           open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0"
         }`}
       >
-        <div className={`grid ${item.columns.length > 1 ? "grid-cols-[1fr_1fr_220px]" : "grid-cols-[1fr_220px]"} gap-6 rounded-[10px] border border-[#0F2A24]/5 bg-[#F7F9F6] p-6 shadow-[0_30px_80px_-30px_rgba(15,42,36,0.55)]`}>
+        <div className={`grid ${layout.grid} gap-6 rounded-[10px] border border-[#0F2A24]/5 bg-[#F7F9F6] p-6 shadow-[0_30px_80px_-30px_rgba(15,42,36,0.55)]`}>
           {item.columns.map((col) => (
             <div key={col.title}>
               <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.2em] text-[#2F7A55]">{col.title}</p>
-              <ul className="space-y-1">
+              <ul className="max-h-72 space-y-1 overflow-y-auto overscroll-contain">
                 {col.links.map((link) => (
                   <li key={link.label}>
                     <Link
@@ -84,6 +93,7 @@ export default function Dropdown({ item }) {
             >
               <Image
                 src={item.feature.image}
+                unoptimized={item.feature.image.startsWith("/api/media/")}
                 alt=""
                 fill
                 sizes="220px"

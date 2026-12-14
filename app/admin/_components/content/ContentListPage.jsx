@@ -12,6 +12,7 @@ import { usePreview, viewAction } from "@/app/admin/_components/content/usePrevi
 import { activityOf, sortLatest, useAdminStore } from "@/app/admin/_lib/AdminStore";
 import { contentTypes, labelOf } from "@/app/admin/_data/contentTypes";
 import { formatDate } from "@/app/admin/_components/format";
+import { usedValues } from "@/app/admin/_components/editor/editorUtils";
 import { htmlToText } from "@/lib/content/richText";
 
 /** Date of the last change. */
@@ -52,7 +53,7 @@ export default function ContentListPage({ typeKey }) {
         noun={`${type.singular}s`}
         items={items}
         searchKeys={type.searchKeys}
-        filters={type.filters}
+        filters={type.filters.map((f) => (f.includeUsed ? { ...f, options: usedValues(f.options, items, f.key) } : f))}
         columns={columns}
         empty={`No ${type.singular}s yet. Add the first one.`}
         primaryAction={

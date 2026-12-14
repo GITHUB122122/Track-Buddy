@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { SearchX } from "lucide-react";
 import AdminButton from "@/app/admin/_components/AdminButton";
 import ContentEditor from "@/app/admin/_components/editor/ContentEditor";
-import { initialValues } from "@/app/admin/_components/editor/editorUtils";
+import { initialValues, withItemSuggestions } from "@/app/admin/_components/editor/editorUtils";
 import { useAdminStore } from "@/app/admin/_lib/AdminStore";
 import { contentTypes, labelOf } from "@/app/admin/_data/contentTypes";
 
@@ -52,12 +52,13 @@ export default function ContentEditorPage({ typeKey, id }) {
 
   return (
     <ContentEditor
-      schema={type.schema}
+      schema={withItemSuggestions(type.prepareSchema?.(type.schema, data) ?? type.schema, type.suggestFrom, data)}
       title={item ? `Edit ${label}` : `Add New ${label}`}
       backHref={type.basePath}
       backLabel={`Back to ${type.title}`}
       publishLabel={`Publish ${label}`}
       previewType={type.previewType}
+      previewContext={type.previewContext?.(data)}
       singular={type.singular}
       initial={initial}
       savedStatus={item?.status}

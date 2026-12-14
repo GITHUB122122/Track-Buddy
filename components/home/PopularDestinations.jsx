@@ -1,10 +1,15 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import SectionHeading from "@/components/ui/SectionHeading";
-import { destinations, formatINR } from "@/data/site";
+import SafeImage from "@/components/destinations/SafeImage";
+import { formatINR } from "@/data/site";
 
-export default function PopularDestinations() {
+// Card sizes in the mosaic, repeated for longer lists.
+const SPANS = ["md:col-span-2 md:row-span-2", "", "", "md:col-span-2", "md:col-span-2", "md:col-span-2"];
+
+/** Published destinations from MongoDB, each linking to its destination page. */
+export default function PopularDestinations({ destinations = [] }) {
+  if (!destinations.length) return null;
   return (
     <section id="destinations" className="scroll-mt-24 py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
@@ -29,13 +34,13 @@ export default function PopularDestinations() {
         <div className="mt-12 grid auto-rows-[240px] grid-cols-1 gap-4 sm:grid-cols-2 md:auto-rows-[260px] md:grid-cols-4">
           {destinations.map((d, i) => (
             <Link
-              key={d.name}
-              href="#trips"
-              className={`group relative overflow-hidden rounded-[28px] bg-[#0F2A24] ${d.span}`}
+              key={d.id}
+              href={d.href}
+              className={`group relative overflow-hidden rounded-[28px] bg-[#0F2A24] ${SPANS[i % SPANS.length]}`}
             >
-              <Image
+              <SafeImage
                 src={d.image}
-                alt={d.name}
+                alt={d.imageAlt}
                 fill
                 sizes={i === 0 ? "(min-width: 768px) 50vw, 100vw" : "(min-width: 768px) 25vw, 100vw"}
                 className="object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110"
@@ -52,12 +57,14 @@ export default function PopularDestinations() {
               <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-4 text-white">
                 <div>
                   <h3 className={`font-display leading-none ${i === 0 ? "text-4xl sm:text-5xl" : "text-3xl"}`}>{d.name}</h3>
-                  <p className="mt-2 text-sm text-white/70">{d.trips} trips</p>
+                  {d.trips > 0 && <p className="mt-2 text-sm text-white/70">{d.trips} {d.trips === 1 ? "trek" : "treks"}</p>}
                 </div>
-                <p className="text-right text-xs text-white/60">
-                  from
-                  <span className="block font-display text-lg text-[#F2B441]">{formatINR(d.from)}</span>
-                </p>
+                {d.from && (
+                  <p className="text-right text-xs text-white/60">
+                    from
+                    <span className="block font-display text-lg text-[#F2B441]">{formatINR(d.from)}</span>
+                  </p>
+                )}
               </div>
             </Link>
           ))}

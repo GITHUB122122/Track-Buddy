@@ -6,8 +6,9 @@ import { ChevronDown, Mail, Phone, X } from "lucide-react";
 import Logo from "@/components/ui/Logo";
 import Button from "@/components/ui/Button";
 import { navLinks, contact as defaultContact } from "@/data/site";
+import { withMenus } from "@/lib/content/navigation";
 
-export default function MobileDrawer({ open, onClose, onBuildTrip, contact = defaultContact }) {
+export default function MobileDrawer({ open, onClose, onBuildTrip, contact = defaultContact, links }) {
   const [expanded, setExpanded] = useState(null);
 
   useEffect(() => {
@@ -53,7 +54,7 @@ export default function MobileDrawer({ open, onClose, onBuildTrip, contact = def
 
         <nav aria-label="Mobile" className="flex-1 overflow-y-auto px-6 py-6">
           <ul className="divide-y divide-white/10">
-            {navLinks.map((item) =>
+            {(links ?? withMenus(navLinks)).map((item) =>
               item.columns ? (
                 <li key={item.label}>
                   <button

@@ -6,12 +6,16 @@
 //   text | number | date | textarea | select (options) | slug (source) | richtext (toolbar: "basic" | "full")
 //   image (single, drag and drop; size: "lg" for a large drop area) | gallery (multiple, reorderable)
 //   repeater (fields: [...subfields], itemLabel, numbered?) — subfields may use text | textarea | select | date | image
+//   switch (checkbox) | checklist (options: [{ value, label }], stores the checked values)
 // Common keys: name, label, help, placeholder, required (needed to publish), half (two per row)
 
 import { destinationIcons } from "@/components/destinations/icons";
 import { blogCategories } from "@/data/blog";
+import { DEFAULT_TREK_CATEGORIES } from "@/lib/content/trekCategories";
 
-const regions = ["Uttarakhand", "Himachal Pradesh", "Kashmir", "Ladakh", "Sikkim"]; // same as the Treks list filter
+// Suggested regions for the trek editor; regions already used by saved treks are added in the admin.
+export const trekRegionSuggestions = ["Uttarakhand", "Himachal Pradesh", "Kashmir", "Ladakh", "Sikkim"];
+const regions = trekRegionSuggestions;
 
 const faqRepeater = {
   type: "repeater",
@@ -45,13 +49,52 @@ export const trekEditor = {
       fields: [
         { type: "text", name: "name", label: "Trek name", required: true, placeholder: "e.g. Kedarkantha Winter Trek" },
         { type: "slug", name: "slug", label: "URL slug", source: "name", prefix: "/treks/", required: true },
-        { type: "select", name: "region", label: "Region", options: regions, required: true, half: true },
+        {
+          type: "text",
+          name: "region",
+          label: "Region",
+          suggestions: regions,
+          placeholder: "Choose or type a region",
+          help: "Pick an existing region or type a new one. A region appears in the Treks menu once it has a published trek.",
+          required: true,
+          half: true,
+        },
         { type: "text", name: "location", label: "Location", placeholder: "e.g. Sankri, Uttarkashi", half: true },
         { type: "number", name: "price", label: "Price per person (₹)", required: true, half: true },
         { type: "text", name: "duration", label: "Duration", placeholder: "e.g. 6 days, 5 nights", required: true, half: true },
         { type: "select", name: "difficulty", label: "Difficulty", options: ["Easy", "Easy to moderate", "Moderate", "Moderate to difficult", "Difficult"], emptyLabel: "Not specified", half: true, help: "Optional. Leave as Not specified to hide the difficulty on the website." },
         { type: "text", name: "altitude", label: "Maximum altitude", placeholder: "e.g. 12,500 ft", half: true },
         { type: "text", name: "season", label: "Best season", placeholder: "e.g. December to April", half: true },
+      ],
+    },
+    {
+      id: "navigation",
+      title: "Navigation menu",
+      description: "The featured card in the website's Treks menu.",
+      fields: [
+        {
+          type: "switch",
+          name: "navFeatured",
+          label: "Featured card",
+          switchLabel: "Show as the featured card in the Treks menu",
+          help: "If several treks are featured, the most recently updated published one is shown.",
+          half: true,
+        },
+        { type: "text", name: "navTagline", label: "Featured card text", placeholder: "e.g. Our most loved snow summit", help: "Optional. The summary is used when left empty.", half: true },
+      ],
+    },
+    {
+      id: "categories",
+      title: "Trail categories",
+      description: "The filters and trail cards on the region page.",
+      fields: [
+        {
+          type: "checklist",
+          name: "categories",
+          label: "Trail categories",
+          options: DEFAULT_TREK_CATEGORIES.map((c) => ({ value: c.id, label: c.label })),
+          help: "Optional. Categories added to a region under Trek Regions are listed here too.",
+        },
       ],
     },
     {
@@ -147,6 +190,31 @@ export const destinationEditor = {
         { type: "slug", name: "slug", label: "URL slug", source: "name", prefix: "/destinations/", required: true },
         { type: "text", name: "region", label: "Region", placeholder: "e.g. Western Himalaya", required: true, half: true },
         { type: "text", name: "location", label: "Location", placeholder: "e.g. India", half: true },
+        {
+          type: "text",
+          name: "trekRegion",
+          label: "Trek region",
+          suggestions: regions,
+          placeholder: "Same as the destination name",
+          help: "Published treks of this region are shown in the trek carousel. Leave empty to use treks whose region matches the destination name.",
+        },
+      ],
+    },
+    {
+      id: "navigation",
+      title: "Navigation menu",
+      description: "Where this destination appears in the website's Destinations menu once published.",
+      fields: [
+        { type: "select", name: "navCategory", label: "Menu category", options: ["India", "Beyond Borders"], defaultValue: "India", required: true, half: true },
+        {
+          type: "switch",
+          name: "navFeatured",
+          label: "Featured card",
+          switchLabel: "Show as the featured card in the menu",
+          help: "If several destinations are featured, the most recently updated one is shown.",
+          half: true,
+        },
+        { type: "text", name: "navTagline", label: "Featured card text", placeholder: "e.g. Our first trail across the border", help: "Optional. The short description is used when left empty." },
       ],
     },
     {
@@ -300,6 +368,112 @@ export const blogEditor = {
       title: "Content",
       description: "Headings, lists, links, quotes and inline images are all supported.",
       fields: [{ type: "richtext", name: "content", label: "Article content", toolbar: "full", required: true }],
+    },
+  ],
+};
+
+// Mirrors the regional trekking page template (data/treks/template.js), shared by every region.
+// Everything is optional: empty fields fall back to facts from the region's own published treks.
+export const trekRegionEditor = {
+  description: "Content of a regional trekking page. Leave a field empty to use details from the region's published treks.",
+  titleField: "name",
+  sections: [
+    {
+      id: "details",
+      title: "Region",
+      fields: [
+        {
+          type: "text",
+          name: "name",
+          label: "Region name",
+          required: true,
+          suggestions: regions,
+          placeholder: "e.g. Himachal Pradesh",
+          help: "Use the same name as the Region field on its treks. The page is shown once the region has a published trek.",
+        },
+      ],
+    },
+    {
+      id: "hero",
+      title: "Hero",
+      description: "The large photo banner at the top of the page.",
+      fields: [
+        { type: "image", name: "heroImage", label: "Hero image", size: "lg", help: "Optional. A photo of one of the region's treks is used when empty." },
+        { type: "text", name: "heroHeading", label: "Heading", placeholder: "Find your trail.", half: true },
+        { type: "text", name: "heroAccent", label: "Highlighted line", placeholder: "e.g. Discover the Himalayas.", help: "Shown in golden italics. Defaults to Discover and the region name.", half: true },
+        { type: "textarea", name: "heroDescription", label: "Description" },
+      ],
+    },
+    {
+      id: "quick-facts",
+      title: "Quick facts",
+      description: "The strip below the hero. When empty, the region, number of treks and duration range are shown.",
+      fields: [
+        {
+          type: "repeater",
+          name: "quickFacts",
+          label: "Quick facts",
+          itemLabel: "Fact",
+          addLabel: "Add fact",
+          fields: [
+            { name: "icon", label: "Icon", type: "select", options: Object.keys(destinationIcons), half: true },
+            { name: "label", label: "Label", type: "text", placeholder: "e.g. Trekking Season", half: true },
+            { name: "value", label: "Value", type: "text", placeholder: "e.g. Varies by trail" },
+          ],
+        },
+      ],
+    },
+    {
+      id: "categories",
+      title: "Trail categories",
+      description: "Filters above the trek list. Only categories used by the region's published treks are shown.",
+      fields: [
+        { type: "textarea", name: "explorerSubtitle", label: "Trek list introduction", rows: 2 },
+        {
+          type: "repeater",
+          name: "categories",
+          label: "Categories",
+          itemLabel: "Category",
+          addLabel: "Add category",
+          fields: [{ name: "label", label: "Category name", type: "text", placeholder: "e.g. Winter Treks" }],
+        },
+      ],
+    },
+    {
+      id: "trail-cards",
+      title: "Choose your kind of trail",
+      description: "Photo cards that filter the trek list. When empty, one card per category is built from the region's treks.",
+      fields: [
+        { type: "switch", name: "hideTrailCards", label: "Visibility", switchLabel: "Hide this section on the page" },
+        { type: "textarea", name: "trailSubtitle", label: "Section introduction", rows: 2 },
+        {
+          type: "repeater",
+          name: "trailCards",
+          label: "Cards",
+          itemLabel: "Card",
+          addLabel: "Add card",
+          fields: [
+            { name: "category", label: "Category", type: "text", placeholder: "e.g. Winter Treks", half: true },
+            { name: "title", label: "Title", type: "text", placeholder: "e.g. Winter Wonderland", half: true },
+            { name: "text", label: "Short text", type: "textarea" },
+            { name: "image", label: "Photo", type: "image" },
+          ],
+        },
+      ],
+    },
+    {
+      id: "faqs",
+      title: "FAQs",
+      description: "When empty, general trekking questions are shown.",
+      fields: [{ type: "switch", name: "hideFaq", label: "Visibility", switchLabel: "Hide this section on the page" }, faqRepeater],
+    },
+    {
+      id: "seo",
+      title: "Search engines",
+      fields: [
+        { type: "text", name: "seoTitle", label: "Page title", placeholder: "e.g. Trekking in Himachal Pradesh | Tripophile" },
+        { type: "textarea", name: "seoDescription", label: "Search description", rows: 2 },
+      ],
     },
   ],
 };

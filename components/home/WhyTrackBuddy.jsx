@@ -37,7 +37,7 @@ export default function WhyTrackBuddy() {
             </dl>
 
             <div className="mt-10">
-              <Button href="#plan" size="lg">
+              <Button href="/contact" size="lg">
                 Talk to a trek leader
               </Button>
             </div>

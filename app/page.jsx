@@ -11,27 +11,35 @@ import UpcomingDepartures from "@/components/home/UpcomingDepartures";
 import Testimonials from "@/components/home/Testimonials";
 import TravelStories from "@/components/home/TravelStories";
 import CTASection from "@/components/home/CTASection";
-import { getApprovedReviews } from "@/lib/content/public";
+import { getApprovedReviews, getPublishedArticles, getPublishedDestinations, getPublishedTreks } from "@/lib/content/public";
 import { getHeroFeatured } from "@/lib/content/heroFeatured";
+import { homeDestinations, homeSearchOptions, homeTreks } from "@/lib/content/homeView";
 
 export default async function HomePage() {
   await connection(); // testimonials are the approved reviews in MongoDB
-  // Hero carousel: published treks and destinations. A database problem hides the card, not the page.
-  const featured = await getHeroFeatured().catch(() => []);
+  // Published content from MongoDB. A database problem hides the affected cards, not the page.
+  const [featured, treks, destinations, articles] = await Promise.all([
+    getHeroFeatured().catch(() => []),
+    getPublishedTreks().catch(() => []),
+    getPublishedDestinations().catch(() => []),
+    getPublishedArticles().catch(() => []),
+  ]);
   const testimonials = (await getApprovedReviews()).slice(0, 6).map((r) => ({ name: r.author, quote: r.text, trip: r.trip }));
+  const trekCards = homeTreks(treks);
+  const search = homeSearchOptions(treks);
   return (
     <>
-      <HeroSection featured={featured} />
+      <HeroSection featured={featured} search={search} />
       <BrandStats stats={brandStats} />
       <TrailMarquee />
-      <FeaturedTrips />
+      <FeaturedTrips treks={trekCards} styles={search.styles} regions={search.regions} />
       <WhyTrackBuddy />
-      <PopularDestinations />
+      <PopularDestinations destinations={homeDestinations(destinations, treks)} />
       <AdventureExperiences />
       <UpcomingDepartures />
       <Testimonials items={testimonials} />
-      <TravelStories />
-      <CTASection />
+      <TravelStories articles={articles.slice(0, 3)} />
+      <CTASection trips={trekCards.map((t) => ({ id: t.id, title: t.title }))} />
     </>
   );
 }
