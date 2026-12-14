@@ -10,6 +10,8 @@ import MobileDrawer from "@/components/layout/MobileDrawer";
 import TripPlanner from "@/components/trip-planner/TripPlanner";
 import AuthModal from "@/components/auth/AuthModal";
 import useCustomerSession from "@/components/auth/useCustomerSession";
+import AccountMenu from "@/components/layout/AccountMenu";
+import { signOutCustomer } from "@/utils/customerAuth";
 import { tripPlanner } from "@/data/tripPlanner";
 import { navLinks as defaultNavLinks, contact as defaultContact } from "@/data/site";
 import { withMenus } from "@/lib/content/navigation";
@@ -23,9 +25,23 @@ export default function Header({ contact = defaultContact, trekNav = null, desti
   const [plannerOpen, setPlannerOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const { user, signedIn } = useCustomerSession();
+  // What to do once the login modal succeeds: open the planner only if Build My Trip asked for it.
+  const [openPlannerAfterAuth, setOpenPlannerAfterAuth] = useState(false);
 
   // Build My Trip needs a signed in customer; everyone else is asked to sign in first.
-  const buildTrip = () => (user ? setPlannerOpen(true) : setAuthOpen(true));
+  const buildTrip = () => {
+    if (user) return setPlannerOpen(true);
+    setOpenPlannerAfterAuth(true);
+    setAuthOpen(true);
+  };
+  const logIn = () => {
+    setOpenPlannerAfterAuth(false);
+    setAuthOpen(true);
+  };
+  const logOut = async () => {
+    await signOutCustomer().catch(() => {});
+    signedIn(null);
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -82,6 +98,7 @@ export default function Header({ contact = defaultContact, trekNav = null, desti
                 Build My Trip
               </Button>
             </div>
+            <AccountMenu user={user} onLogin={logIn} onLogout={logOut} />
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
@@ -116,7 +133,8 @@ export default function Header({ contact = defaultContact, trekNav = null, desti
         onAuthenticated={(customer) => {
           signedIn(customer);
           setAuthOpen(false);
-          setPlannerOpen(true);
+          if (openPlannerAfterAuth) setPlannerOpen(true);
+          setOpenPlannerAfterAuth(false);
         }}
       />
       <TripPlanner open={plannerOpen} onClose={() => setPlannerOpen(false)} config={tripPlanner} />
