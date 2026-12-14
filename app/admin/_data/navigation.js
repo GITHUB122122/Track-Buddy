@@ -2,6 +2,7 @@
 export const adminNav = [
   { label: "Dashboard", href: "/admin", icon: "LayoutDashboard" },
   { label: "Treks", href: "/admin/treks", icon: "Mountain" },
+  { label: "Trek Regions", href: "/admin/trek-regions", icon: "Map" },
   { label: "Destinations", href: "/admin/destinations", icon: "MapPinned" },
   { label: "Blogs", href: "/admin/blogs", icon: "Newspaper" },
   { label: "Enquiries", href: "/admin/enquiries", icon: "Inbox" },
@@ -15,10 +16,10 @@ export const findNavItem = (pathname) =>
   adminNav.find((item) => (item.href === "/admin" ? pathname === "/admin" : pathname?.startsWith(item.href)));
 
 // Add and Edit pages below a section, shown as a third breadcrumb in the admin header.
-const singulars = { treks: "Trek", destinations: "Destination", blogs: "Blog" };
+const singulars = { treks: "Trek", "trek-regions": "Trek Region", destinations: "Destination", blogs: "Blog" };
 
 export function findSubPage(pathname = "") {
-  const match = pathname.match(/^\/admin\/(treks|destinations|blogs)\/(new|[^/]+\/edit)$/);
+  const match = pathname.match(/^\/admin\/(treks|trek-regions|destinations|blogs)\/(new|[^/]+\/edit)$/);
   if (!match) return null;
   return match[2] === "new" ? `Add New ${singulars[match[1]]}` : `Edit ${singulars[match[1]]}`;
 }

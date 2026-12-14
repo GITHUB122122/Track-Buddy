@@ -34,57 +34,10 @@ export const contact = {
 };
 
 export const navLinks = [
-  {
-    label: "Treks",
-    columns: [
-      {
-        title: "By region",
-        links: [
-          { label: "Uttarakhand", href: "/treks/uttarakhand" },
-          { label: "Himachal Pradesh", href: "#trips" },
-          { label: "Kashmir", href: "#trips" },
-          { label: "Ladakh & Spiti", href: "#trips" },
-          { label: "Sikkim & Darjeeling", href: "#trips" },
-        ],
-      },
-    ],
-    feature: {
-      title: "Kedarkantha Winter Trek",
-      text: "Our most loved snow summit, Dec to Apr",
-      href: "#trips",
-      image: images.snowRidge,
-    },
-  },
-  {
-    label: "Destinations",
-    columns: [
-      {
-        title: "India",
-        links: [
-          { label: "Uttarakhand", href: "/destinations/uttarakhand" },
-          { label: "Himachal", href: "#destinations" },
-          { label: "Ladakh", href: "#destinations" },
-          { label: "Sikkim", href: "#destinations" },
-          { label: "Meghalaya", href: "#destinations" },
-        ],
-      },
-      {
-        title: "Beyond borders",
-        links: [
-          { label: "Nepal", href: "#destinations" },
-          { label: "Bhutan", href: "#destinations" },
-          { label: "Georgia", href: "#destinations" },
-          { label: "Vietnam", href: "#destinations" },
-        ],
-      },
-    ],
-    feature: {
-      title: "Annapurna Base Camp",
-      text: "Our first trail across the border",
-      href: "#destinations",
-      image: images.sharpPeak,
-    },
-  },
+  // Filled at request time with the regions that have published treks in MongoDB (lib/content/navigation.js).
+  { label: "Treks", dynamic: "treks" },
+  // Filled at request time with the published destinations from MongoDB (lib/content/navigation.js).
+  { label: "Destinations", dynamic: "destinations" },
   { label: "About Us", href: "/about" },
   { label: "Contact", href: "/contact" },
   { label: "Blog", href: "/blog" },
@@ -369,10 +322,6 @@ export const stories = [
 ];
 
 export const footerLinks = [
-  {
-    title: "Explore",
-    links: ["Winter treks", "Summer treks", "Weekend escapes", "Road expeditions", "International"],
-  },
   {
     title: "Discover More",
     links: [

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Clock, Star } from "lucide-react";
 import SafeImage from "@/components/destinations/SafeImage";
 import { formatDuration, formatINR, getDiscount } from "@/utils/formatters";
@@ -53,6 +54,15 @@ export default function PackageCard({ pkg }) {
           )}
         </div>
       </div>
+
+      {/* Cards built from treks link to the trek's page; the whole card is the click target. */}
+      {pkg.href && (
+        <Link
+          href={pkg.href}
+          aria-label={`View ${pkg.title}`}
+          className="absolute inset-0 z-10 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F2B441]"
+        />
+      )}
     </article>
   );
 }

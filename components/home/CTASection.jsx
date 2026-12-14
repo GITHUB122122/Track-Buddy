@@ -4,18 +4,36 @@ import { useState } from "react";
 import Image from "next/image";
 import { CheckCircle2, MessageCircle, PhoneCall, Send } from "lucide-react";
 import Button from "@/components/ui/Button";
-import { images, trips } from "@/data/site";
+import { submitEnquiry } from "@/components/contact/submitEnquiry";
+import { images } from "@/data/site";
 
 const inputClass =
   "w-full rounded-2xl border border-white/15 bg-white/10 px-4 py-3.5 text-sm text-white placeholder:text-white/45 outline-none transition-colors focus:border-[#F2B441] focus:bg-white/15";
 
-export default function CTASection() {
+/** Callback request, sent to the enquiry inbox (app/api/enquiries). `trips`: published treks. */
+export default function CTASection({ trips = [] }) {
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
 
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault();
-    // Hook this up to your API route / CRM / email service.
-    setSent(true);
+    const form = new FormData(e.currentTarget);
+    const tripId = form.get("trip");
+    const interest = tripId === "unsure" ? "Not sure yet" : trips.find((t) => t.id === tripId)?.title ?? "";
+    setSending(true);
+    setError("");
+    const result = await submitEnquiry({
+      name: form.get("name"),
+      phone: form.get("phone"),
+      email: form.get("email"),
+      message: `Callback request. ${form.get("message")}`.trim(),
+      interest,
+    });
+    setSending(false);
+    if (result.ok) setSent(true);
+    else if (result.reason === "rate-limited") setError("Too many enquiries from this connection. Please try again in a few minutes.");
+    else setError(Object.values(result.fieldErrors ?? {})[0] ?? result.message ?? "We could not send your enquiry. Please try again.");
   };
 
   return (
@@ -76,7 +94,7 @@ export default function CTASection() {
                 </div>
                 <label className="block">
                   <span className="sr-only">Email</span>
-                  <input type="email" name="email" placeholder="Email (optional)" className={inputClass} />
+                  <input required type="email" name="email" placeholder="Email" className={inputClass} />
                 </label>
                 <label className="block">
                   <span className="sr-only">Trip you're interested in</span>
@@ -96,11 +114,16 @@ export default function CTASection() {
                 </label>
                 <label className="block">
                   <span className="sr-only">Message</span>
-                  <textarea name="message" rows={3} placeholder="Dates, group size, fitness level…" className={`${inputClass} resize-none`} />
+                  <textarea required name="message" rows={3} placeholder="Dates, group size, fitness level…" className={`${inputClass} resize-none`} />
                 </label>
-                <Button type="submit" size="lg" className="w-full">
+                {error && (
+                  <p role="alert" className="rounded-2xl bg-white/10 px-4 py-3 text-sm text-[#F2B441]">
+                    {error}
+                  </p>
+                )}
+                <Button type="submit" size="lg" className="w-full" disabled={sending}>
                   <Send className="h-4 w-4" />
-                  Send enquiry
+                  {sending ? "Sending" : "Send enquiry"}
                 </Button>
                 <p className="text-center text-xs text-white/45">We never share your number. Ever.</p>
               </form>

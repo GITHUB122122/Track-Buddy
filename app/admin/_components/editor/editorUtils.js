@@ -23,8 +23,10 @@ export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /** Empty value for a field type. */
 export const emptyValue = (field) => {
-  if (field.type === "gallery" || field.type === "repeater") return [];
+  if (field.type === "gallery" || field.type === "repeater" || field.type === "checklist") return [];
   if (field.type === "image") return null;
+  if (field.defaultValue !== undefined) return field.defaultValue;
+  if (field.type === "switch") return false;
   return "";
 };
 
@@ -75,3 +77,34 @@ export const validate = (schema, values) => {
   );
   return errors;
 };
+
+/** Known values plus the values already used by saved items, without case duplicates, sorted. */
+export function usedValues(base = [], items = [], key) {
+  const seen = new Map();
+  for (const value of [...base, ...items.map((it) => String(it?.[key] ?? "").replace(/\s+/g, " ").trim())]) {
+    if (value && !seen.has(value.toLowerCase())) seen.set(value.toLowerCase(), value);
+  }
+  return [...seen.values()].sort((a, b) => a.localeCompare(b));
+}
+
+/**
+ * Adds the values used by saved items to fields with `suggestions`.
+ * type.suggestFrom: { field: collection } (same field name) or { field: { collection, key } }.
+ */
+export function withItemSuggestions(schema, suggestFrom, data) {
+  if (!suggestFrom) return schema;
+  const source = (name) => {
+    const s = suggestFrom[name];
+    return typeof s === "string" ? { collection: s, key: name } : s;
+  };
+  return {
+    ...schema,
+    sections: schema.sections.map((section) => ({
+      ...section,
+      fields: section.fields.map((field) => {
+        const s = source(field.name);
+        return s ? { ...field, suggestions: usedValues(field.suggestions, data?.[s.collection], s.key) } : field;
+      }),
+    })),
+  };
+}

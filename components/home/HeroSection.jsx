@@ -7,33 +7,32 @@ import Button from "@/components/ui/Button";
 import CustomSelect from "@/components/ui/CustomSelect";
 import HeroFeaturedCarousel from "@/components/home/HeroFeaturedCarousel";
 import { images } from "@/data/site";
+import { MONTHS } from "@/lib/content/homeView";
 
-const fields = [
-  {
-    name: "where",
-    label: "Destination",
-    icon: MapPin,
-    options: ["Anywhere in the Himalaya", "Uttarakhand", "Himachal Pradesh", "Kashmir", "Ladakh", "Nepal", "Bhutan"],
-  },
-  {
-    name: "when",
-    label: "Month",
-    icon: CalendarDays,
-    options: ["Any month", "December", "January", "February", "March", "April", "May", "June"],
-  },
-  {
-    name: "style",
-    label: "Trip style",
-    icon: Compass,
-    options: ["All Experiences", "Treks", "Destination Tours", "Family & Couple Trips"],
-  },
-];
+// Search fields. Destinations and trip styles are the regions and trail categories of published treks;
+// each option label maps to the value written to the address (?region, ?month, ?style).
+function searchFields({ regions = [], styles = [] }) {
+  return [
+    { name: "region", label: "Destination", icon: MapPin, options: [{ value: "", label: "Anywhere in the Himalaya" }, ...regions] },
+    { name: "month", label: "Month", icon: CalendarDays, options: [{ value: "", label: "Any month" }, ...MONTHS.map((m, i) => ({ value: String(i), label: m }))] },
+    { name: "style", label: "Trip style", icon: Compass, options: [{ value: "", label: "All Experiences" }, ...styles] },
+  ];
+}
 
-export default function HeroSection({ featured = [] }) {
-  const [values, setValues] = useState({ where: fields[0].options[0], when: fields[1].options[0], style: fields[2].options[0] });
+export default function HeroSection({ featured = [], search = {} }) {
+  const fields = searchFields(search);
+  const [values, setValues] = useState(() => Object.fromEntries(fields.map((f) => [f.name, f.options[0].label])));
 
+  // Find my trek: the trek list (#trips) reads the filters from the address and shows matching treks.
   const onSubmit = (e) => {
     e.preventDefault();
+    const params = new URLSearchParams();
+    for (const field of fields) {
+      const value = field.options.find((o) => o.label === values[field.name])?.value;
+      if (value) params.set(field.name, value);
+    }
+    const query = params.toString();
+    window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
     document.getElementById("trips")?.scrollIntoView({ behavior: "smooth" });
   };
 
@@ -74,7 +73,7 @@ export default function HeroSection({ featured = [] }) {
                 Explore treks
                 <ArrowRight aria-hidden="true" className="h-4 w-4" strokeWidth={2.4} />
               </Button>
-              <Button href="#experiences" variant="outline" size="hero" shape="square">
+              <Button href="#why" variant="outline" size="hero" shape="square">
                 How we travel
               </Button>
             </div>
@@ -101,7 +100,7 @@ export default function HeroSection({ featured = [] }) {
               name={name}
               label={label}
               icon={icon}
-              options={options}
+              options={options.map((o) => o.label)}
               value={values[name]}
               onChange={(value) => setValues((v) => ({ ...v, [name]: value }))}
               className={

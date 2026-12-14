@@ -3,7 +3,7 @@ import "./globals.css";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import SiteChrome from "@/components/layout/SiteChrome";
-import { getPublicSettings } from "@/lib/content/public";
+import { getDestinationNav, getPublicSettings, getTrekNav } from "@/lib/content/public";
 
 const fraunces = Poppins({
   subsets: ["latin"],
@@ -32,10 +32,13 @@ export const viewport = {
 
 export default async function RootLayout({ children }) {
   const { contact, social } = await getPublicSettings();
+  // Published treks and destinations for the header menus. If either cannot be loaded, that menu is
+  // left out instead of breaking every page or showing dead links.
+  const [trekNav, destinationNav] = await Promise.all([getTrekNav().catch(() => null), getDestinationNav().catch(() => null)]);
   return (
     <html lang="en" className={`${fraunces.variable} ${manrope.variable}`}>
       <body className="font-sans">
-        <SiteChrome header={<Header contact={contact} />} footer={<Footer contact={contact} social={social} />}>
+        <SiteChrome header={<Header contact={contact} trekNav={trekNav} destinationNav={destinationNav} />} footer={<Footer contact={contact} social={social} />}>
           {children}
         </SiteChrome>
       </body>

@@ -28,6 +28,9 @@ const trekSchema = new mongoose.Schema(
     categories: { type: [String], default: [] }, // trek explorer filter ids on the region page
     rating: { type: Number, default: null },
     reviewCount: { type: Number, default: null },
+    // Header Treks menu: the featured card (most recently updated featured trek) and its short text.
+    navFeatured: { type: Boolean, default: false },
+    navTagline: { type: String, default: "" },
     order: { type: Number, default: 0 }, // editorial order of imported treks
     status: { type: String, enum: PUBLISH_STATUSES, default: "Draft", index: true },
     sample: { type: String, default: null },
