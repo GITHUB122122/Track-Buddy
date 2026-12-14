@@ -2,9 +2,28 @@
 // routes and preview template. ContentListPage, ContentEditorPage and the dashboard read this,
 // so a new content type only needs an entry here, a schema and its three small route files.
 
-import { blogEditor, destinationEditor, trekEditor, trekRegionEditor } from "@/app/admin/_data/editorSchemas";
+import { blogEditor, departureEditor, destinationEditor, trekEditor, trekRegionEditor } from "@/app/admin/_data/editorSchemas";
 import { formatCurrency } from "@/app/admin/_components/format";
 import { mergeCategories } from "@/lib/content/trekCategories";
+import { availabilityOf, finalPrice, seatsLeft } from "@/lib/content/departures";
+
+/** Departure trek dropdown: every saved trek, drafts marked, so batches can be prepared before publishing. */
+function withTrekOptions(schema, data) {
+  const options = (data?.treks ?? [])
+    .filter((t) => t.slug)
+    .map((t) => ({ value: t.slug, label: t.status === "Published" ? t.name || t.slug : `${t.name || t.slug} (draft)` }));
+  return {
+    ...schema,
+    sections: schema.sections.map((s) => ({ ...s, fields: s.fields.map((f) => (f.name === "trek" ? { ...f, options } : f)) })),
+  };
+}
+
+const AVAILABILITY_TONES = {
+  Available: "bg-[#2F7A55]/10 text-[#2F7A55]",
+  "Filling Fast": "bg-[#F2B441]/25 text-[#0F2A24]",
+  "Sold Out": "bg-[#0F2A24]/10 text-[#0F2A24]",
+  Cancelled: "bg-[#B42318]/10 text-[#B42318]",
+};
 
 const regionOptions = trekEditor.sections.flatMap((s) => s.fields).find((f) => f.name === "region").suggestions;
 
@@ -64,6 +83,34 @@ export const contentTypes = {
     searchKeys: ["name", "heroDescription"],
     filters: [{ key: "status", label: "All statuses", options: ["Published", "Draft"] }],
     extraColumns: [],
+  },
+  departures: {
+    collection: "departures",
+    singular: "departure",
+    title: "Departures",
+    description: "Fixed group batches of each trek with dates, prices, discounts and seats.",
+    basePath: "/admin/departures",
+    schema: departureEditor,
+    prepareSchema: withTrekOptions,
+    titleKey: "trekName",
+    imageKey: "cover",
+    descriptionKey: "note",
+    categoryKey: "startDate",
+    categoryLabel: "Starts",
+    searchKeys: ["trekName", "trek", "startDate", "note"],
+    filters: [{ key: "status", label: "All statuses", options: ["Published", "Draft"] }],
+    extraColumns: [
+      { key: "seats", label: "Seats left", hideBelow: "md", render: (item) => `${seatsLeft(item)} of ${item.capacity ?? 0}` },
+      {
+        key: "availability",
+        label: "Availability",
+        render: (item) => {
+          const value = availabilityOf(item);
+          return <span className={`rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${AVAILABILITY_TONES[value]}`}>{value}</span>;
+        },
+      },
+      { key: "price", label: "Price", hideBelow: "lg", render: (item) => formatCurrency(finalPrice(item)) },
+    ],
   },
   destinations: {
     collection: "destinations",

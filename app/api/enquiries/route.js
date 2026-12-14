@@ -4,6 +4,7 @@ import { connectToDatabase } from "@/lib/mongodb";
 import { newEmailDelivery, notifyEnquiry } from "@/lib/email/enquiryNotifications";
 import { checkRateLimit, checkSameOrigin, clientIp, fail, json, readJson, recordAttempt, serverError, tooManyAttempts } from "@/lib/auth/request";
 import Enquiry from "@/models/Enquiry";
+import { getOpenDeparture } from "@/lib/content/public";
 
 // Public enquiry submissions (Contact page, Build My Trip, partnership form). Stored privately in
 // MongoDB; only the admin API can read them. Same-origin JSON only, and rate limited per IP.
@@ -15,6 +16,7 @@ const LIMIT_PER_WINDOW = 8; // per IP address per 15 minutes
 const DUPLICATE_WINDOW_MS = 10 * 60 * 1000; // an identical resubmission within 10 minutes is ignored
 const KINDS = { contact: "General", "build-my-trip": "Build My Trip", partnership: "Partnership" };
 const text = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+const OBJECT_ID = /^[a-f0-9]{24}$/;
 
 export async function POST(request) {
   const blocked = checkSameOrigin(request);
@@ -35,11 +37,7 @@ export async function POST(request) {
   if (!values.message) fieldErrors.message = "Please tell us a little about your plans.";
   if (Object.keys(fieldErrors).length) return fail(400, "Please check the highlighted fields.", { code: "validation", fieldErrors });
 
-  const details =
-    kind === "partnership"
-      ? { organization: text(body.organization, 200), partnershipType: text(body.partnershipType, 120) }
-      : { interest: text(body.interest, 120), destination: text(body.destination, 120) };
-  const subject = Object.values(details).filter(Boolean).join(", ");
+  const wantsDeparture = kind === "contact" && body.departure != null && body.departure !== "";
 
   try {
     await connectToDatabase();
@@ -47,6 +45,20 @@ export async function POST(request) {
     const limit = await checkRateLimit([{ key, limit: LIMIT_PER_WINDOW }]);
     if (limit.limited) return tooManyAttempts(limit.retryAfter);
     await recordAttempt([key]);
+
+    // A chosen departure (admin Departures) must be published, upcoming and still taking bookings.
+    const departure = wantsDeparture && typeof body.departure === "string" && OBJECT_ID.test(body.departure) ? await getOpenDeparture(body.departure) : null;
+    if (wantsDeparture && !departure) {
+      const message = "This departure is no longer open for enquiries. Choose another date on the trek page or send a general enquiry.";
+      return fail(400, message, { code: "departure_closed", fieldErrors: { departure: message } });
+    }
+    // The departure is shown as "Interested in" in the admin inbox and the notification emails.
+    const details =
+      kind === "partnership"
+        ? { organization: text(body.organization, 200), partnershipType: text(body.partnershipType, 120) }
+        : { interest: departure ? departure.label : text(body.interest, 120), destination: text(body.destination, 120) };
+    const subject = Object.values(details).filter(Boolean).join(", ");
+    if (departure) details.departureId = departure.id;
 
     // A double click or repeated submit of the same enquiry is accepted but not stored or emailed again.
     const fingerprint = createHash("sha256").update([values.email, kind, values.message.replace(/\s+/g, " ").toLowerCase()].join("\n")).digest("hex");

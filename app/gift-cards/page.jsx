@@ -4,15 +4,16 @@ import Button from "@/components/ui/Button";
 import SupportHero from "@/components/support/SupportHero";
 import FeatureGrid from "@/components/support/FeatureGrid";
 import GiftCardPreview from "@/components/support/GiftCardPreview";
-import { giftCardPage } from "@/data/support";
+import { getSitePage } from "@/lib/content/public";
+import { seoMetadata } from "@/lib/content/seo";
 
-export const metadata = {
-  title: "Gift Cards | Tripophile",
-  description: "Gift an unforgettable mountain journey with Tripophile. Contact our team to learn about gift card options.",
-};
+// Copy and SEO from the admin Pages & Policies section (defaults: data/support.js).
+export async function generateMetadata() {
+  return seoMetadata((await getSitePage("gift-cards")).seo, { path: "/gift-cards" });
+}
 
-export default function GiftCardsPage() {
-  const { hero, intro, points, card, enquiry } = giftCardPage;
+export default async function GiftCardsPage() {
+  const { hero, intro, points, card, enquiry } = (await getSitePage("gift-cards")).content;
   return (
     <>
       <SupportHero content={hero} />

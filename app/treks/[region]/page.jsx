@@ -15,6 +15,7 @@ export async function generateMetadata({ params }) {
   return {
     title: region.seo?.title ?? `Trekking in ${region.name} | Tripophile`,
     description: region.seo?.description,
+    alternates: { canonical: `/treks/${slug}` },
   };
 }
 

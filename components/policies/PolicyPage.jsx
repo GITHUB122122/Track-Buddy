@@ -1,17 +1,22 @@
 import SupportHero from "@/components/support/SupportHero";
 import ContactCTA from "@/components/contact/ContactCTA";
+import RichTextRenderer from "@/components/content/RichTextRenderer";
 import { policyAssistance, policyDraftNote } from "@/data/policies";
+import { isRichTextEmpty } from "@/lib/content/richText";
+import { seoMetadata } from "@/lib/content/seo";
 
 const TOC_MIN_SECTIONS = 5;
 
 /** Builds metadata for a policy page. Drafts are kept out of search engines until approved. */
-export function policyMetadata(policy) {
-  return {
-    title: `${policy.title} | Tripophile`,
-    description: policy.intro,
+export function policyMetadata(policy, seo = {}) {
+  return seoMetadata(seo, {
+    path: `/${policy.slug}`,
+    fallback: { title: `${policy.title} | Tripophile`, description: policy.intro },
     robots: policy.status === "approved" ? undefined : { index: false, follow: true },
-  };
+  });
 }
+
+const hasWording = (section) => !isRichTextEmpty(section.body ?? "");
 
 /**
  * Shared layout for every policy page. policy: see data/policies.js.
@@ -60,7 +65,9 @@ export default function PolicyPage({ policy }) {
                 <span className="text-[#2F7A55]">{i + 1}.</span>
                 {section.title}
               </h2>
-              {section.paragraphs?.length ? (
+              {!isDraft && hasWording(section) ? (
+                <RichTextRenderer html={section.body} className="mt-3 !text-[15px] sm:!text-base" />
+              ) : section.paragraphs?.length ? (
                 <div className="mt-3 space-y-4 text-[15px] leading-relaxed text-[#0F2A24]/75 sm:text-base">
                   {section.paragraphs.map((text) => (
                     <p key={text}>{text}</p>

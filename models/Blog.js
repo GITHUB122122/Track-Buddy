@@ -14,6 +14,10 @@ const blogSchema = new mongoose.Schema(
     publicationDate: { type: String, default: "" }, // YYYY-MM-DD
     cover: { type: ImageSchema, default: null },
     content: { type: String, default: "" },
+    // Search and sharing (admin SEO fields); empty values fall back to the name, summary and cover.
+    seoTitle: { type: String, default: "" },
+    seoDescription: { type: String, default: "" },
+    seoImage: { type: ImageSchema, default: null },
     status: { type: String, enum: PUBLISH_STATUSES, default: "Draft", index: true },
     sample: { type: String, default: null }, // label for placeholder content imported from the static site
     importKey: { type: String, unique: true, sparse: true }, // set by the migration, keeps it idempotent

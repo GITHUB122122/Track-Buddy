@@ -38,14 +38,18 @@ export default function EditorActions({ title, backHref, backLabel, status, onBa
         </div>
         <div className="flex flex-col gap-1.5 lg:items-end">
           <div className="flex flex-wrap gap-2">
-            <AdminButton variant="secondary" onClick={onSaveDraft} disabled={!!saving} aria-busy={saving === "Draft"}>
-              {saving === "Draft" ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" /> : <Save aria-hidden="true" className="h-4 w-4" />}
-              {saving === "Draft" ? "Saving" : "Save Draft"}
-            </AdminButton>
-            <AdminButton variant="secondary" onClick={onPreview}>
-              <Eye aria-hidden="true" className="h-4 w-4" />
-              Preview
-            </AdminButton>
+            {onSaveDraft && (
+              <AdminButton variant="secondary" onClick={onSaveDraft} disabled={!!saving} aria-busy={saving === "Draft"}>
+                {saving === "Draft" ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" /> : <Save aria-hidden="true" className="h-4 w-4" />}
+                {saving === "Draft" ? "Saving" : "Save Draft"}
+              </AdminButton>
+            )}
+            {onPreview && (
+              <AdminButton variant="secondary" onClick={onPreview}>
+                <Eye aria-hidden="true" className="h-4 w-4" />
+                Preview
+              </AdminButton>
+            )}
             <AdminButton variant="accent" onClick={onPublish} disabled={!!saving} aria-busy={saving === "Published"}>
               {saving === "Published" ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" /> : <Send aria-hidden="true" className="h-4 w-4" />}
               {saving === "Published" ? "Publishing" : publishLabel}
@@ -53,7 +57,7 @@ export default function EditorActions({ title, backHref, backLabel, status, onBa
           </div>
           <p className="flex items-center gap-1.5 text-xs text-[#0F2A24]/55">
             <Info aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-            Drafts stay private. Publishing updates the website immediately.
+            {onSaveDraft ? "Drafts stay private. Publishing updates the website immediately." : "Publishing updates the website immediately."}
           </p>
         </div>
       </div>

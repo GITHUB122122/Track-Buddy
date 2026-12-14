@@ -1,14 +1,16 @@
 import SupportHero from "@/components/support/SupportHero";
 import FaqAccordion from "@/components/support/FaqAccordion";
 import ContactCTA from "@/components/contact/ContactCTA";
-import { faqPage } from "@/data/support";
+import { getSitePage } from "@/lib/content/public";
+import { seoMetadata } from "@/lib/content/seo";
 
-export const metadata = {
-  title: "FAQs | Tripophile",
-  description: "Answers to common questions about travelling with Tripophile: booking, trip preparation, destinations, group travel and cancellations.",
-};
+// Questions, copy and SEO from the admin Pages & Policies section (defaults: data/support.js).
+export async function generateMetadata() {
+  return seoMetadata((await getSitePage("faq")).seo, { path: "/faq" });
+}
 
-export default function FaqPage() {
+export default async function FaqPage() {
+  const { content: faqPage } = await getSitePage("faq");
   return (
     <>
       <SupportHero content={faqPage.hero} />

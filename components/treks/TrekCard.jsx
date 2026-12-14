@@ -1,4 +1,4 @@
-import { Clock } from "lucide-react";
+import { CalendarDays, Clock } from "lucide-react";
 import Button from "@/components/ui/Button";
 import SafeImage from "@/components/destinations/SafeImage";
 import { formatDuration, formatINR, getDiscount } from "@/utils/formatters";
@@ -44,6 +44,13 @@ export default function TrekCard({ trek, categoryLabel }) {
           <Clock aria-hidden="true" className="h-4 w-4 shrink-0 text-[#F2B441]" />
           {trek.days && trek.nights != null ? formatDuration(trek.days, trek.nights) : trek.duration}
         </p>
+        {trek.nextDeparture && (
+          <p className="mt-1.5 flex items-center gap-1.5 text-[13px] text-white/75">
+            <CalendarDays aria-hidden="true" className="h-4 w-4 shrink-0 text-[#F2B441]" />
+            Next departure {trek.nextDeparture.date}
+            {trek.nextDeparture.availability === "Filling Fast" && <span className="font-semibold text-[#F2B441]">· Filling fast</span>}
+          </p>
+        )}
 
         <div className="mt-auto pt-4">
           <div className="border-t border-white/10 pt-3">
