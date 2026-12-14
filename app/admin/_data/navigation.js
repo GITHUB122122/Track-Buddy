@@ -9,6 +9,7 @@ export const adminNav = [
   { label: "Blogs", href: "/admin/blogs", icon: "Newspaper" },
   { label: "Pages & Policies", href: "/admin/pages", icon: "FileText" },
   { label: "Enquiries", href: "/admin/enquiries", icon: "Inbox" },
+  { label: "Customers", href: "/admin/customers", icon: "UserRound" },
   { label: "Reviews", href: "/admin/reviews", icon: "Star" },
   { label: "Trek Leaders", href: "/admin/team", icon: "Users" },
   { label: "Media Library", href: "/admin/media", icon: "Images" },

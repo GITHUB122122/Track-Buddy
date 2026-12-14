@@ -14,6 +14,15 @@ const ENDPOINTS = {
   signIn: "/api/auth/customer/login",
   register: "/api/auth/customer/register",
   forgotPassword: "/api/auth/customer/forgot-password",
+  resetPassword: "/api/auth/customer/reset-password",
+  checkReset: "/api/auth/customer/reset-password/check",
+  verifyEmail: "/api/auth/customer/verify-email",
+  resendVerification: "/api/auth/customer/verify-email/resend",
+  signOut: "/api/auth/customer/logout",
+  account: "/api/account",
+  profile: "/api/account/profile",
+  password: "/api/account/password",
+  reviews: "/api/account/reviews",
 };
 
 export const UNAVAILABLE_MESSAGE = "Customer accounts are not available yet. They will open once our booking system goes live.";
@@ -27,13 +36,13 @@ export class AuthError extends Error {
   }
 }
 
-async function request(path, body) {
+async function request(path, body, method = body ? "POST" : "GET") {
   if (!CUSTOMER_AUTH_ENABLED) throw new AuthError(UNAVAILABLE_MESSAGE, { code: "unavailable" });
 
   let response;
   try {
     response = await fetch(path, {
-      method: body ? "POST" : "GET",
+      method,
       credentials: "same-origin", // the session travels in an httpOnly cookie, never in JS
       headers: body ? { "Content-Type": "application/json" } : undefined,
       body: body ? JSON.stringify(body) : undefined,
@@ -65,3 +74,17 @@ export const signInCustomer = async ({ email, password }) => (await request(ENDP
 export const registerCustomer = async ({ name, email, password }) => (await request(ENDPOINTS.register, { name, email, password })).user;
 
 export const requestPasswordReset = async ({ email }) => request(ENDPOINTS.forgotPassword, { email });
+
+/* Password reset and email confirmation. Tokens come from the emailed link and are only ever sent
+   back to the server in a POST body, never in a URL. */
+export const checkResetLink = async (token) => (await request(ENDPOINTS.checkReset, { token })).valid === true;
+export const resetPassword = async ({ token, password }) => request(ENDPOINTS.resetPassword, { token, password });
+export const confirmEmail = async (token) => request(ENDPOINTS.verifyEmail, { token });
+export const resendVerificationEmail = async () => request(ENDPOINTS.resendVerification, {});
+export const signOutCustomer = async () => request(ENDPOINTS.signOut, {});
+
+/* Account page: the signed in customer's own data only. */
+export const getAccount = async () => request(ENDPOINTS.account);
+export const updateProfile = async ({ name, phone }) => (await request(ENDPOINTS.profile, { name, phone }, "PATCH")).profile;
+export const changePassword = async ({ currentPassword, newPassword }) => request(ENDPOINTS.password, { currentPassword, newPassword });
+export const submitReview = async ({ trip, rating, text }) => (await request(ENDPOINTS.reviews, { trip, rating, text })).review;
