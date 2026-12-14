@@ -1,6 +1,6 @@
-import { Images, Inbox, LayoutDashboard, Map, MapPinned, Mountain, Newspaper, Settings, Star, Users } from "lucide-react";
+import { CalendarDays, FileText, House, Images, Inbox, LayoutDashboard, Map, MapPinned, Mountain, Newspaper, Settings, Star, UserRound, Users } from "lucide-react";
 
-const icons = { Images, Inbox, LayoutDashboard, Map, MapPinned, Mountain, Newspaper, Settings, Star, Users };
+const icons = { CalendarDays, FileText, House, Images, Inbox, LayoutDashboard, Map, MapPinned, Mountain, Newspaper, Settings, Star, UserRound, Users };
 
 /** Renders a lucide icon by name (names used in _data/navigation.js). */
 export default function AdminIcon({ name, ...props }) {

@@ -1,10 +1,12 @@
 import PolicyPage, { policyMetadata } from "@/components/policies/PolicyPage";
-import { getPolicy } from "@/data/policies";
+import { getSitePage } from "@/lib/content/public";
 
-const policy = getPolicy("refund-policy");
+// Wording, approval and SEO from the admin Pages & Policies section (defaults: data/policies.js).
+export async function generateMetadata() {
+  const { content, seo } = await getSitePage("refund-policy");
+  return policyMetadata(content, seo);
+}
 
-export const metadata = policyMetadata(policy);
-
-export default function Page() {
-  return <PolicyPage policy={policy} />;
+export default async function Page() {
+  return <PolicyPage policy={(await getSitePage("refund-policy")).content} />;
 }

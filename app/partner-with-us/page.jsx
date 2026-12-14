@@ -3,15 +3,17 @@ import SafeImage from "@/components/destinations/SafeImage";
 import SupportHero from "@/components/support/SupportHero";
 import FeatureGrid from "@/components/support/FeatureGrid";
 import PartnerForm from "@/components/support/PartnerForm";
-import { partnerPage } from "@/data/support";
+import { getSitePage } from "@/lib/content/public";
+import { seoMetadata } from "@/lib/content/seo";
 
-export const metadata = {
-  title: "Partner With Us | Tripophile",
-  description: "Partnership opportunities with Tripophile for travel agencies, hospitality providers, local travel professionals and tourism organizations.",
-};
+// Copy, image and SEO from the admin Pages & Policies section (defaults: data/support.js).
+export async function generateMetadata() {
+  const { seo, content } = await getSitePage("partner-with-us");
+  return seoMetadata(seo, { path: "/partner-with-us", fallback: { image: content.image } });
+}
 
-export default function PartnerPage() {
-  const { hero, opportunitiesHeading, opportunities, image, imageAlt, form } = partnerPage;
+export default async function PartnerPage() {
+  const { hero, opportunitiesHeading, opportunities, image, imageAlt, form } = (await getSitePage("partner-with-us")).content;
   return (
     <>
       <SupportHero content={hero} />

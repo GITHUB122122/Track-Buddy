@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowUpRight, Clock, Heart, Mountain, Star } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Clock, Heart, Mountain, Star } from "lucide-react";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Button from "@/components/ui/Button";
 import SafeImage from "@/components/destinations/SafeImage";
@@ -56,6 +56,12 @@ function TripCard({ trip, saved, onSave }) {
           {trip.altitude && (
             <span className="flex items-center gap-1.5 rounded-full bg-[#0B1412]/50 px-3 py-1.5 backdrop-blur-md">
               <Mountain className="h-3.5 w-3.5 text-[#F2B441]" /> {trip.altitude}
+            </span>
+          )}
+          {trip.nextDeparture && (
+            <span className="flex items-center gap-1.5 rounded-full bg-[#0B1412]/50 px-3 py-1.5 backdrop-blur-md">
+              <CalendarDays className="h-3.5 w-3.5 text-[#F2B441]" /> {trip.nextDeparture.date}
+              {trip.nextDeparture.availability === "Filling Fast" && <span className="text-[#F2B441]">· Filling fast</span>}
             </span>
           )}
         </div>

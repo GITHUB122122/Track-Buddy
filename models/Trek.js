@@ -32,6 +32,10 @@ const trekSchema = new mongoose.Schema(
     navFeatured: { type: Boolean, default: false },
     navTagline: { type: String, default: "" },
     order: { type: Number, default: 0 }, // editorial order of imported treks
+    // Search and sharing (admin SEO fields); empty values fall back to the name, summary and cover.
+    seoTitle: { type: String, default: "" },
+    seoDescription: { type: String, default: "" },
+    seoImage: { type: ImageSchema, default: null },
     status: { type: String, enum: PUBLISH_STATUSES, default: "Draft", index: true },
     sample: { type: String, default: null },
     importKey: { type: String, unique: true, sparse: true },

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import SafeImage from "@/components/destinations/SafeImage";
 import { ArrowRight, CalendarDays, Compass, MapPin, Search } from "lucide-react";
 import Button from "@/components/ui/Button";
 import CustomSelect from "@/components/ui/CustomSelect";
@@ -19,7 +19,21 @@ function searchFields({ regions = [], styles = [] }) {
   ];
 }
 
-export default function HeroSection({ featured = [], search = {} }) {
+// Hero text, image and buttons come from the admin Homepage page (defaults: the original content).
+const DEFAULT_HERO = {
+  eyebrow: "Small group Himalayan adventures",
+  headingLead: "Walk where the",
+  headingRest: "maps go",
+  accent: "quiet.",
+  description:
+    "Handpicked trails, certified leaders and groups capped at fourteen. Every Tripophile trek is planned like an expedition, and feels like a trip with old friends.",
+  primaryLabel: "Explore treks",
+  primaryHref: "#trips",
+  secondaryLabel: "How we travel",
+  secondaryHref: "#why",
+};
+
+export default function HeroSection({ featured = [], search = {}, hero = DEFAULT_HERO, announcement = null, carouselSeconds = 5 }) {
   const fields = searchFields(search);
   const [values, setValues] = useState(() => Object.fromEntries(fields.map((f) => [f.name, f.options[0].label])));
 
@@ -39,9 +53,9 @@ export default function HeroSection({ featured = [], search = {} }) {
   return (
     <section className="relative bg-[#0F2A24]">
       <div className="relative flex min-h-[100svh] flex-col overflow-hidden bg-[#0F2A24] pt-21 pb-40 md:pb-14 lg:min-h-[max(680px,calc(100svh-44px))]">
-        <Image
-          src={images.himalayaRange}
-          alt="Snow covered Himalayan range under evening cloud"
+        <SafeImage
+          src={hero.image || images.himalayaRange}
+          alt={hero.imageAlt || "Snow covered Himalayan range under evening cloud"}
           fill
           priority
           sizes="100vw"
@@ -56,33 +70,45 @@ export default function HeroSection({ featured = [], search = {} }) {
 
         <div className="relative mx-auto grid w-full max-w-7xl flex-1 gap-10 px-5 sm:px-8 lg:grid-cols-12">
           <div className="animate-fade-up self-center py-10 lg:col-span-7 lg:pb-24">
-            <p className="flex items-center gap-3 text-[11.5px] font-semibold uppercase tracking-[0.22em] text-white/85">
-              <span aria-hidden="true" className="h-px w-8 bg-[#F2B441]" />
-              Small group Himalayan adventures
-            </p>
+            {announcement && (
+              <p className="mb-6 inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-[13px] text-white backdrop-blur-md">
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#F2B441]" />
+                {announcement.text}
+                {announcement.href && (
+                  <a href={announcement.href} className="font-semibold text-[#F2B441] underline-offset-4 hover:underline">
+                    {announcement.linkLabel || "Learn more"}
+                  </a>
+                )}
+              </p>
+            )}
+            {hero.eyebrow && (
+              <p className="flex items-center gap-3 text-[11.5px] font-semibold uppercase tracking-[0.22em] text-white/85">
+                <span aria-hidden="true" className="h-px w-8 bg-[#F2B441]" />
+                {hero.eyebrow}
+              </p>
+            )}
             <h1 className="mt-6 text-[44px] font-semibold! leading-[1.04] tracking-[-0.025em] text-white sm:text-6xl lg:text-[72px]">
-              Walk where the <br className="hidden sm:block" />
-              maps go <span className="text-[#F2B441]">quiet.</span>
+              {hero.headingLead} {hero.headingRest && <br className="hidden sm:block" />}
+              {hero.headingRest} {hero.accent && <span className="text-[#F2B441]">{hero.accent}</span>}
             </h1>
-            <p className="mt-6 max-w-[500px] text-base leading-[1.7] text-white/90 sm:text-[17.5px]">
-              Handpicked trails, certified leaders and groups capped at fourteen. Every Tripophile trek is planned
-              like an expedition, and feels like a trip with old friends.
-            </p>
+            {hero.description && <p className="mt-6 max-w-[500px] text-base leading-[1.7] text-white/90 sm:text-[17.5px]">{hero.description}</p>}
             <div className="mt-9 flex flex-wrap items-center gap-3">
-              <Button href="#trips" size="hero" shape="square">
-                Explore treks
+              <Button href={hero.primaryHref} size="hero" shape="square">
+                {hero.primaryLabel}
                 <ArrowRight aria-hidden="true" className="h-4 w-4" strokeWidth={2.4} />
               </Button>
-              <Button href="#why" variant="outline" size="hero" shape="square">
-                How we travel
-              </Button>
+              {hero.secondaryLabel && hero.secondaryHref && (
+                <Button href={hero.secondaryHref} variant="outline" size="hero" shape="square">
+                  {hero.secondaryLabel}
+                </Button>
+              )}
             </div>
           </div>
 
-          {/* Featured carousel: published treks and destinations from MongoDB */}
+          {/* Featured carousel: published treks and destinations from MongoDB, chosen in the admin */}
           {featured.length > 0 && (
             <div className="hidden animate-fade-up justify-end self-end pb-12 [animation-delay:200ms] lg:col-span-5 lg:flex">
-              <HeroFeaturedCarousel slides={featured} />
+              <HeroFeaturedCarousel slides={featured} interval={carouselSeconds * 1000} />
             </div>
           )}
         </div>

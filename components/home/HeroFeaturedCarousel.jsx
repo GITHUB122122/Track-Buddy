@@ -10,10 +10,10 @@ const SWIPE_PX = 40;
 
 /**
  * Homepage hero card: one published trek or destination at a time (slides come from
- * lib/content/heroFeatured.js). Auto advances every 5 seconds, pauses on hover, focus or a hidden
+ * lib/content/heroFeatured.js). Auto advances every `interval` ms (admin setting, default 5 seconds), pauses on hover, focus or a hidden
  * tab, and stays still when the visitor prefers reduced motion. The frame never changes size.
  */
-export default function HeroFeaturedCarousel({ slides = [] }) {
+export default function HeroFeaturedCarousel({ slides = [], interval = INTERVAL_MS }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [reduced, setReduced] = useState(false);
@@ -45,9 +45,9 @@ export default function HeroFeaturedCarousel({ slides = [] }) {
   // One timer per slide, so a manual change restarts the 5 second wait.
   useEffect(() => {
     if (count < 2 || paused || reduced) return;
-    const timer = setTimeout(() => go(index + 1), INTERVAL_MS);
+    const timer = setTimeout(() => go(index + 1), interval);
     return () => clearTimeout(timer);
-  }, [index, count, paused, reduced, go]);
+  }, [index, count, paused, reduced, go, interval]);
 
   if (!count) return null;
 

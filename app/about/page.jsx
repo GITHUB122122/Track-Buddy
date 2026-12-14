@@ -5,15 +5,18 @@ import CoreValues from "@/components/about/CoreValues";
 import TravelPhilosophy from "@/components/about/TravelPhilosophy";
 import AboutGallery from "@/components/about/AboutGallery";
 import AboutCTA from "@/components/about/AboutCTA";
-import { aboutCta, aboutGallery, aboutHero, coreValues, missionVision, ourStory, travelPhilosophy } from "@/data/about";
+import { getSitePage } from "@/lib/content/public";
+import { seoMetadata } from "@/lib/content/seo";
 
-export const metadata = {
-  title: "About Us | The Tripophile Story",
-  description:
-    "Discover the story, values and travel philosophy behind Tripophile and our approach to meaningful Himalayan adventures.",
-};
+// Copy, images and SEO from the admin Pages & Policies section (defaults: data/about.js).
+export async function generateMetadata() {
+  const { seo, content } = await getSitePage("about");
+  return seoMetadata(seo, { path: "/about", fallback: { image: content.aboutHero.image?.src } });
+}
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { content } = await getSitePage("about");
+  const { aboutHero, ourStory, missionVision, coreValues, travelPhilosophy, aboutGallery, aboutCta } = content;
   return (
     <>
       <AboutHero content={aboutHero} />

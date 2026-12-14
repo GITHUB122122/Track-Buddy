@@ -29,6 +29,18 @@ const faqRepeater = {
   ],
 };
 
+/** Search and sharing fields of a page. Empty fields fall back to the page name, summary and cover. */
+const seoSection = (example) => ({
+  id: "seo",
+  title: "Search and sharing",
+  description: "How the page appears in search results and when shared. Leave empty to use the name, summary and cover photo.",
+  fields: [
+    { type: "text", name: "seoTitle", label: "Meta title", placeholder: `e.g. ${example}`, help: "About 50 to 60 characters." },
+    { type: "textarea", name: "seoDescription", label: "Meta description", rows: 2, help: "About 150 characters." },
+    { type: "image", name: "seoImage", label: "Social sharing image", help: "Shown when the page is shared. Landscape, about 1200 × 630." },
+  ],
+});
+
 export const trekEditor = {
   description: "Build a complete trek listing. Use Preview to see it as travelers would.",
   titleField: "name",
@@ -100,7 +112,7 @@ export const trekEditor = {
     {
       id: "departures",
       title: "Departure dates",
-      description: "Upcoming batches. Leave empty if dates are shared on request.",
+      description: "Simple date list without seats or prices. Add batches with seats, prices and discounts under Departures in the menu; once a trek has published departures there, they are shown instead of these dates.",
       fields: [
         {
           type: "repeater",
@@ -161,6 +173,7 @@ export const trekEditor = {
       ],
     },
     { id: "faqs", title: "FAQs", fields: [faqRepeater] },
+    seoSection("Kedarkantha Winter Trek | Tripophile"),
   ],
 };
 
@@ -332,6 +345,7 @@ export const destinationEditor = {
         },
       ],
     },
+    seoSection("Explore Uttarakhand | Tripophile"),
   ],
 };
 
@@ -369,11 +383,56 @@ export const blogEditor = {
       description: "Headings, lists, links, quotes and inline images are all supported.",
       fields: [{ type: "richtext", name: "content", label: "Article content", toolbar: "full", required: true }],
     },
+    seoSection("Packing for your first Himalayan trek | Tripophile Journal"),
   ],
 };
 
 // Mirrors the regional trekking page template (data/treks/template.js), shared by every region.
 // Everything is optional: empty fields fall back to facts from the region's own published treks.
+/** Departures: one fixed group batch of a trek. Trek options are filled in from the saved treks. */
+export const departureEditor = {
+  description: "A fixed group batch of a trek. Seats left and availability are calculated from the group size and booked seats.",
+  titleField: "trek",
+  sections: [
+    {
+      id: "trip",
+      title: "Trek and dates",
+      description: "Only published departures of published treks are shown on the website.",
+      fields: [
+        { type: "select", name: "trek", label: "Trek", required: true, options: [], help: "The trek this batch belongs to." },
+        { type: "date", name: "startDate", label: "Start date", required: true, half: true },
+        { type: "date", name: "endDate", label: "End date", half: true, help: "Optional." },
+        { type: "text", name: "note", label: "Note", placeholder: "e.g. Women only batch", help: "Optional. Shown with the date on the trek page." },
+      ],
+    },
+    {
+      id: "pricing",
+      title: "Price",
+      description: "The discount is taken off the price per person for this batch only.",
+      fields: [
+        { type: "number", name: "price", label: "Price per person (₹)", required: true, half: true },
+        { type: "number", name: "discount", label: "Discount (%)", half: true, help: "Optional, from 0 to 90." },
+      ],
+    },
+    {
+      id: "seats",
+      title: "Seats",
+      description: "Filling Fast shows when a quarter of the seats or fewer are left. Sold Out shows when no seats are left.",
+      fields: [
+        { type: "number", name: "capacity", label: "Group size (seats)", required: true, half: true },
+        { type: "number", name: "booked", label: "Booked seats", half: true, help: "Update this as bookings are confirmed." },
+        {
+          type: "switch",
+          name: "cancelled",
+          label: "Cancelled",
+          switchLabel: "This departure is cancelled",
+          help: "Cancelled departures stay visible as Cancelled and cannot be enquired about.",
+        },
+      ],
+    },
+  ],
+};
+
 export const trekRegionEditor = {
   description: "Content of a regional trekking page. Leave a field empty to use details from the region's published treks.",
   titleField: "name",

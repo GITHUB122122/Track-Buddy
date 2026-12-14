@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import TrekDetailPage from "@/components/treks/TrekDetailPage";
 import { getPublishedTrek } from "@/lib/content/public";
-import { hasTrekPage } from "@/lib/content/trekView";
+import { hasTrekPage, trekPath } from "@/lib/content/trekView";
+import { seoMetadata } from "@/lib/content/seo";
 
 // Published treks with detail content (introduction, itinerary or highlights) have a page here.
 
@@ -16,7 +17,10 @@ export async function generateMetadata({ params }) {
   await connection();
   const trek = await findTrek(params);
   if (!trek) return {};
-  return { title: `${trek.name} | Tripophile`, description: trek.summary };
+  return seoMetadata(
+    { title: trek.seoTitle, description: trek.seoDescription, image: trek.seoImage },
+    { path: trekPath(trek), fallback: { title: `${trek.name} | Tripophile`, description: trek.summary, image: trek.cover } }
+  );
 }
 
 export default async function TrekRoute({ params }) {

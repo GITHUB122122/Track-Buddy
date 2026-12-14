@@ -20,7 +20,7 @@ export class AdminApiError extends Error {
   }
 }
 
-async function api(path, { method = "GET", body, form } = {}) {
+export async function api(path, { method = "GET", body, form } = {}) {
   let response;
   try {
     response = await fetch(path, {

@@ -15,6 +15,8 @@ const reviewSchema = new mongoose.Schema(
     order: { type: Number, default: 0 },
     sample: { type: String, default: null },
     importKey: { type: String, unique: true, sparse: true },
+    // Set when a signed in customer submitted the review from their account. Never shown publicly.
+    customer: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null, index: true },
   },
   modelOptions()
 );

@@ -42,6 +42,11 @@ export function ReviewerCell({ review }) {
         <p className="flex flex-wrap items-center gap-x-2 font-semibold text-[#0F2A24]">
           <span className="line-clamp-1">{review.author}</span>
           {review.sample && <SampleChip label={review.sample} />}
+          {review.customer && (
+            <span title="Submitted by a signed in customer from their account" className="shrink-0 rounded-full bg-[#2F7A55]/10 px-1.5 py-px text-[10px] font-semibold tracking-wide text-[#2F7A55] uppercase">
+              Customer
+            </span>
+          )}
         </p>
         {review.trip && <p className="line-clamp-1 text-xs text-[#0F2A24]/55">{review.trip}</p>}
       </div>

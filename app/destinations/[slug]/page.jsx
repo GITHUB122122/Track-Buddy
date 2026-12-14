@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import DestinationPage from "@/components/destinations/DestinationPage";
 import { getDestinationPage } from "@/lib/content/public";
+import { seoMetadata } from "@/lib/content/seo";
 
 // Every published destination in MongoDB has a page here; drafts and unknown slugs are a 404.
 
@@ -10,7 +11,7 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const destination = await getDestinationPage(slug);
   if (!destination) return {};
-  return { title: destination.seo.title, description: destination.seo.description };
+  return seoMetadata(destination.seo, { path: `/destinations/${slug}` });
 }
 
 export default async function DestinationRoute({ params }) {

@@ -29,11 +29,14 @@ export default function FieldControl({ id, field, value, onChange, invalid = fal
       return (
         <select {...common} value={value ?? ""} onChange={(e) => onChange(e.target.value)} className={`${inputClass} h-10`}>
           <option value="">{field.emptyLabel ?? `Select ${field.label.toLowerCase()}`}</option>
-          {field.options.map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
-          ))}
+          {field.options.map((option) => {
+            const { value: v, label } = typeof option === "object" ? option : { value: option, label: option };
+            return (
+              <option key={v} value={v}>
+                {label}
+              </option>
+            );
+          })}
         </select>
       );
     case "switch":

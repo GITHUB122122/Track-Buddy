@@ -16,7 +16,7 @@ import { today } from "@/app/admin/_components/format";
  * survive the round trip. Saving is delegated to async `onSave(values, status)`, which returns the
  * saved item, { fieldErrors } from the server, or null when it failed.
  */
-export default function ContentEditor({ schema, title, backHref, backLabel, publishLabel, previewType, previewContext, singular, initial, savedStatus, onSave }) {
+export default function ContentEditor({ schema, title, backHref, backLabel, publishLabel, previewType, previewContext, singular, initial, savedStatus, onSave, draftable = true }) {
   const [values, setValues] = useState(initial);
   const [manualSlugs, setManualSlugs] = useState(() =>
     // Existing content keeps its slug until the admin chooses to regenerate it.
@@ -152,8 +152,8 @@ export default function ContentEditor({ schema, title, backHref, backLabel, publ
           backLabel={backLabel}
           status={status}
           onBack={confirmLeave}
-          onSaveDraft={saveDraft}
-          onPreview={openPreview}
+          onSaveDraft={draftable ? saveDraft : null}
+          onPreview={previewType ? openPreview : null}
           onPublish={publish}
           publishLabel={publishLabel}
           saving={saving}

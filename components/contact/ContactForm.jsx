@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { ArrowRight, ChevronDown, CircleCheck } from "lucide-react";
+import { ArrowRight, CalendarDays, ChevronDown, CircleCheck } from "lucide-react";
+import { formatINR } from "@/utils/formatters";
 import Button from "@/components/ui/Button";
 import { submitEnquiry } from "@/components/contact/submitEnquiry";
 import { TRIP_ENQUIRY_EVENT, takeTripEnquiry } from "@/utils/tripEnquiry";
@@ -22,10 +23,15 @@ function validate(values) {
 const inputBase =
   "block w-full rounded-xl border bg-[#F7F9F6] px-4 text-[15px] text-[#0F2A24] placeholder:text-[#0F2A24]/40 outline-none transition-[border-color,box-shadow] duration-200 focus:border-[#2F7A55] focus:bg-white focus:ring-4 focus:ring-[#2F7A55]/15";
 
-export default function ContactForm({ content }) {
+export default function ContactForm({ content, departure = null, departureClosed = false }) {
   const uid = useId();
   const formRef = useRef(null);
   const [values, setValues] = useState(EMPTY);
+  // Departure chosen on a trek page or the homepage (admin Departures), sent with the enquiry.
+  const [selected, setSelected] = useState(departure);
+  const [departureNote, setDepartureNote] = useState(
+    departureClosed ? "The departure you chose is no longer open for enquiries. You can still send a general enquiry." : ""
+  );
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
   const [status, setStatus] = useState(null); // null | "submitting" | "sent" | "rate-limited" | "error"
@@ -70,11 +76,20 @@ export default function ContactForm({ content }) {
       return;
     }
     setStatus("submitting");
-    const result = await submitEnquiry(values, fromPlanner ? "build-my-trip" : "contact");
+    const kind = fromPlanner ? "build-my-trip" : "contact";
+    const result = await submitEnquiry(kind === "contact" && selected ? { ...values, departure: selected.id } : values, kind);
     if (result.ok) {
       setValues(EMPTY);
       setTouched({});
       setFromPlanner(false);
+      setSelected(null);
+      setDepartureNote("");
+    } else if (result.fieldErrors?.departure) {
+      // Sold out or cancelled since the page loaded: keep the message, drop the departure.
+      setSelected(null);
+      setDepartureNote(result.fieldErrors.departure);
+      setStatus(null);
+      return;
     } else if (result.fieldErrors) setErrors(result.fieldErrors);
     setStatus(result.ok ? "sent" : result.reason === "rate-limited" ? "rate-limited" : "error");
   };
@@ -146,6 +161,29 @@ export default function ContactForm({ content }) {
         <p id={`${uid}-required-note`} className="text-[13px] text-[#0F2A24]/55">
           Fields marked <span className="text-[#2F7A55]">*</span> are required.
         </p>
+
+        {selected && !fromPlanner && (
+          <div className="flex items-start justify-between gap-4 rounded-xl border border-[#2F7A55]/30 bg-[#2F7A55]/8 p-4">
+            <p className="flex gap-3 text-sm leading-relaxed text-[#0F2A24]">
+              <CalendarDays aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[#2F7A55]" />
+              <span>
+                <span className="block font-semibold">Selected departure</span>
+                {selected.label}
+                <span className="block text-[13px] text-[#0F2A24]/65">
+                  {formatINR(selected.price)} per person · {selected.seatsLeft} {selected.seatsLeft === 1 ? "seat" : "seats"} left
+                </span>
+              </span>
+            </p>
+            <button type="button" onClick={() => setSelected(null)} className="shrink-0 text-sm font-semibold text-[#2F7A55] underline-offset-4 hover:underline">
+              Remove
+            </button>
+          </div>
+        )}
+        {departureNote && !selected && (
+          <p role="alert" className="rounded-xl border border-[#B42318]/30 bg-[#B42318]/5 p-4 text-sm text-[#B42318]">
+            {departureNote}
+          </p>
+        )}
 
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
