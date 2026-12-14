@@ -15,6 +15,10 @@ const userSchema = new mongoose.Schema(
     role: { type: String, enum: ROLES, default: "user", required: true },
     status: { type: String, enum: ACCOUNT_STATUSES, default: "active", required: true },
     lastLoginAt: { type: Date },
+    // Customer profile and account security.
+    phone: { type: String, trim: true, maxlength: 20, default: "" },
+    emailVerifiedAt: { type: Date, default: null },
+    passwordChangedAt: { type: Date, default: null },
   },
   {
     timestamps: true,
