@@ -29,4 +29,7 @@ export const modelOptions = (extra = {}) => ({
   ...extra,
 });
 
+/** One itinerary day (treks and destinations): optional photo, rich text details. */
+export const itineraryRow = rowSchema({ title: String, details: String, distance: String, altitude: String, image: { type: ImageSchema, default: null } });
+
 export const modelFor = (name, schema) => mongoose.models[name] ?? mongoose.model(name, schema);

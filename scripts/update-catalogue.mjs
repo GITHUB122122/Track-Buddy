@@ -6,7 +6,8 @@
 // Idempotent: listings are matched by slug, so a second run reports everything as unchanged.
 // Existing records are reused and their valid content is kept: covers, summaries, categories,
 // durations and confirmed prices are only filled in when empty. Sample prices, discounts and ratings
-// from the original import (sample "Sample price") are cleared, so the site shows "Price on request".
+// from the original import (sample "Sample price") are cleared. Listings without a price then get an
+// indicative demonstration price (INDICATIVE_PRICES, flagged priceIndicative); manual prices are kept.
 // Listings that are not in the catalogue are set to Draft (unpublished); nothing is deleted.
 // Destinations saved with the earlier menu categories (India, Beyond Borders) are moved to
 // Domestic and International. Departures, enquiries, reviews and all other collections are untouched.
@@ -15,6 +16,7 @@ import mongoose from "mongoose";
 import { images } from "@/data/site";
 import Trek from "../models/Trek.js";
 import Destination from "../models/Destination.js";
+import { SAMPLE_FAQS, SAMPLE_INCLUSIONS, SAMPLE_PACKAGES, sampleOverview } from "./data/sample-packages.mjs";
 
 const APPLY = process.argv.includes("--apply");
 const DB_NAME = process.env.MONGODB_DB || "tripophile";
@@ -124,6 +126,25 @@ const DESTINATIONS = [
     summary: "A remote Himalayan pilgrimage in Kumaon to Adi Kailash and the sacred Parvati Kund." },
 ];
 
+/* Indicative demonstration prices per person (₹), set only where a listing has no price and marked
+   priceIndicative until the client confirms them. Har Ki Dun keeps its manually entered price. */
+const INDICATIVE_PRICES = {
+  "chopta-tungnath-trek": 6999, "nag-tibba-trek": 4999, "khaliya-top": 7499, "kuari-pass-trek": 10999,
+  "kedarkantha-trek": 8999, "brahmatal-trek": 9999, "gulabi-kantha-trek": 9499, "valley-of-flowers-trek": 12499,
+  "kareri-lake": 6499, "hampta-pass": 9999, "beas-kund": 7999,
+  "spiti-valley": 18999, "leh-ladakh": 22999, srinagar: 14999, kashmir: 19999, goa: 12999, udaipur: 11999,
+  jodhpur: 10999, "jibhi-and-tirthan": 9999, sikkim: 21999, meghalaya: 20999, "darma-valley": 17999,
+  "niti-valley": 16999, bali: 54999, vietnam: 59999, malaysia: 49999, nepal: 34999, maldives: 79999,
+  "char-dham": 24999, "do-dham": 16999, "adi-kailash": 27999,
+};
+/** Adds the indicative price to `want` when the listing has no price after the other changes. */
+function fillIndicativePrice(doc, want, field, slug) {
+  const current = field in want ? want[field] : doc[field];
+  if (Number(current) > 0 || !INDICATIVE_PRICES[slug]) return;
+  want[field] = INDICATIVE_PRICES[slug];
+  want.priceIndicative = true;
+}
+
 const LEGACY_CATEGORY = { India: "Domestic", "Beyond Borders": "International" };
 const empty = (v) => v == null || v === "" || (Array.isArray(v) && v.length === 0) || (typeof v === "object" && !Array.isArray(v) && !v.url);
 const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
@@ -135,19 +156,42 @@ function diff(doc, want) {
   return Object.fromEntries(Object.entries(want).filter(([k, v]) => !same(plain[k], v)).map(([k, v]) => [k, [plain[k], v]]));
 }
 
-/* Short "About the trek" text, so every trek has a page on the shared trek template. No dates are invented. */
-const trekIntroduction = (item) =>
-  `<p>The ${item.name} trail starts from ${item.location}. Itinerary details, batch dates and pricing are shared on request. Contact the Tripophile team to plan your dates and group size.</p>`;
 const noText = (html) => !String(html ?? "").replace(/<[^>]*>/g, "").trim();
+
+/* Sample package content (scripts/data/sample-packages.mjs), filled only into empty fields. The
+   introduction written by an earlier run of this script (OLD_INTRO) is replaced, admin text never is.
+   Filling the itinerary also marks the listing provisional, so the page shows a provisional note. */
+const OLD_INTRO = /shared on request\. Contact the Tripophile team to plan your dates and group size/;
+const textRows = (slug, key, list) => list.map((text, i) => ({ _id: `${slug}-${key}-${i + 1}`, text }));
+function packageFields(current, item, kind) {
+  const sample = SAMPLE_PACKAGES[item.slug];
+  if (!sample) return {};
+  const want = {};
+  if (kind !== "trek" && empty(current.duration) && sample.duration) want.duration = sample.duration;
+  const duration = String(want.duration ?? current.duration ?? item.duration ?? "").replace(",", "");
+  if (noText(current.introduction) || OLD_INTRO.test(current.introduction ?? "")) want.introduction = sampleOverview(item.name, duration);
+  if (empty(current.highlights)) want.highlights = textRows(item.slug, "highlight", sample.highlights);
+  if (empty(current.itinerary)) {
+    want.itinerary = sample.days.map(([title, details], i) => ({ _id: `${item.slug}-day-${i + 1}`, title, details: `<p>${details}</p>`, distance: "", altitude: "", image: null }));
+    want.provisional = true;
+  }
+  const extras = SAMPLE_INCLUSIONS[kind];
+  if (empty(current.inclusions)) want.inclusions = textRows(item.slug, "inclusion", extras.inclusions);
+  if (empty(current.exclusions)) want.exclusions = textRows(item.slug, "exclusion", extras.exclusions);
+  if (empty(current.faqs))
+    want.faqs = SAMPLE_FAQS[kind].map((f, i) => ({ _id: `${item.slug}-faq-${i + 1}`, question: f.question.replaceAll("{name}", item.name), answer: f.answer.replaceAll("{name}", item.name) }));
+  return want;
+}
 
 /* What should change on an existing trek, as { field: [before, after] }. */
 function trekChanges(doc, item) {
   const want = { name: item.name, region: item.region, status: "Published" };
   for (const key of ["location", "duration", "summary", "categories"]) if (empty(doc[key])) want[key] = item[key];
-  if (noText(doc.introduction)) want.introduction = trekIntroduction(item);
   if (empty(doc.cover) && item.cover) want.cover = item.cover;
   // Imported placeholder prices, discounts and ratings are not real data.
   if (doc.sample === "Sample price") Object.assign(want, { price: null, originalPrice: null, rating: null, reviewCount: null, sample: null });
+  fillIndicativePrice(doc, want, "price", item.slug);
+  Object.assign(want, packageFields(doc.toObject(), item, "trek"));
   return diff(doc, want);
 }
 
@@ -157,19 +201,23 @@ function destinationChanges(doc, item) {
   if (empty(doc.heroImage)) want.heroImage = item.heroImage;
   // Required by the admin to publish; the same text the page shows when the heading is empty.
   if (empty(doc.heroHeading)) want.heroHeading = `Explore ${item.name}`;
+  fillIndicativePrice(doc, want, "heroPrice", item.slug);
+  Object.assign(want, packageFields(doc.toObject(), item, item.navCategory));
   return diff(doc, want);
 }
 
 const newTrek = (item, index) => ({
   name: item.name, slug: item.slug, region: item.region, location: item.location, duration: item.duration,
-  summary: item.summary, introduction: trekIntroduction(item), categories: item.categories, cover: item.cover, price: null, order: index,
+  summary: item.summary, ...packageFields({}, item, "trek"), categories: item.categories, cover: item.cover,
+  price: INDICATIVE_PRICES[item.slug] ?? null, priceIndicative: !!INDICATIVE_PRICES[item.slug], order: index,
   status: "Published", importKey: `catalogue:trek:${item.slug}`,
 });
 
 const newDestination = (item) => ({
   name: item.name, slug: item.slug, region: item.region, location: item.location, navCategory: item.navCategory,
   navFeatured: !!item.navFeatured, navTagline: item.navTagline ?? "", heroImage: item.heroImage, heroHeading: `Explore ${item.name}`,
-  heroSubtitle: item.summary, heroCta: "Enquire Now", heroPrice: null, summary: item.summary,
+  heroSubtitle: item.summary, heroCta: "Enquire Now", ...packageFields({}, item, item.navCategory),
+  heroPrice: INDICATIVE_PRICES[item.slug] ?? null, priceIndicative: !!INDICATIVE_PRICES[item.slug], summary: item.summary,
   quickFacts: [
     { _id: `${item.slug}-region`, icon: "MapPin", label: "Region", value: item.location },
     { _id: `${item.slug}-type`, icon: "Compass", label: "Category", value: item.navCategory },
@@ -214,7 +262,7 @@ const short = (v) => {
 function report(r) {
   console.log(`\n=== ${r.label}`);
   console.log(`\nADD (${r.add.length})`);
-  for (const { item } of r.add) console.log(`  + ${item.name.padEnd(22)} /${item.slug}  [${item.region}${item.navCategory ? `, ${item.navCategory}` : ""}]  price: Price on request`);
+  for (const { item } of r.add) console.log(`  + ${item.name.padEnd(22)} /${item.slug}  [${item.region}${item.navCategory ? `, ${item.navCategory}` : ""}]  price: ${INDICATIVE_PRICES[item.slug] ? `₹${INDICATIVE_PRICES[item.slug]} (indicative)` : "Price on request"}`);
   console.log(`\nUPDATE (${r.update.length})`);
   for (const { item, changes } of r.update) {
     console.log(`  ~ ${item.name.padEnd(22)} /${item.slug}`);

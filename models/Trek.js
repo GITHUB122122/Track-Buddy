@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { ImageSchema, PUBLISH_STATUSES, modelFor, modelOptions, rowSchema } from "./shared.js";
+import { ImageSchema, PUBLISH_STATUSES, itineraryRow, modelFor, modelOptions, rowSchema } from "./shared.js";
 
 // Trek listing. Editor fields (app/admin/_data/editorSchemas.js trekEditor) plus the card fields the
 // regional trekking pages use (categories, original price, rating), kept from the imported site data.
@@ -11,6 +11,7 @@ const trekSchema = new mongoose.Schema(
     location: { type: String, default: "" },
     price: { type: Number, default: null },
     originalPrice: { type: Number, default: null },
+    priceIndicative: { type: Boolean, default: false }, // demonstration price, shown as indicative until confirmed
     duration: { type: String, default: "" },
     difficulty: { type: String, default: "" },
     altitude: { type: String, default: "" },
@@ -21,7 +22,8 @@ const trekSchema = new mongoose.Schema(
     gallery: { type: [ImageSchema], default: [] },
     departures: { type: [rowSchema({ date: String, note: String })], default: [] },
     highlights: { type: [rowSchema({ text: String })], default: [] },
-    itinerary: { type: [rowSchema({ title: String, details: String, distance: String, altitude: String })], default: [] },
+    itinerary: { type: [itineraryRow], default: [] }, // details: rich text (older days hold plain text)
+    provisional: { type: Boolean, default: false }, // sample itinerary and inclusions, flagged until confirmed
     inclusions: { type: [rowSchema({ text: String })], default: [] },
     exclusions: { type: [rowSchema({ text: String })], default: [] },
     faqs: { type: [rowSchema({ question: String, answer: String })], default: [] },

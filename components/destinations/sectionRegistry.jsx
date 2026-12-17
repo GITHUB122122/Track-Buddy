@@ -12,6 +12,8 @@ import FeaturedDestinations from "@/components/destinations/FeaturedDestinations
 import SeasonExplorer from "@/components/destinations/SeasonExplorer";
 import DestinationFAQ from "@/components/destinations/DestinationFAQ";
 import { CustomSections, GallerySection, OverviewSection } from "@/components/destinations/DestinationExtras";
+import ItineraryAccordion from "@/components/content/ItineraryAccordion";
+import { HighlightsSection, InclusionsSection } from "@/components/content/PackageSections";
 
 export const sectionRegistry = {
   packages: (section) => <PackageSection section={section} />,
@@ -26,4 +28,7 @@ export const sectionRegistry = {
   overview: (section) => <OverviewSection content={section} />,
   gallery: (section) => <GallerySection content={section} />,
   "custom-sections": (section) => <CustomSections content={section} />,
+  highlights: (section) => <HighlightsSection content={section} />,
+  itinerary: (section) => <ItineraryAccordion content={section} />,
+  inclusions: (section) => <InclusionsSection content={section} />,
 };

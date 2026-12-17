@@ -28,7 +28,7 @@ export default function DestinationPage({ destination }) {
         <PageHero image={simpleHero.image} eyebrow={simpleHero.eyebrow} title={simpleHero.title} accent={simpleHero.accent} description={simpleHero.description}>
           {simpleHero.price > 0 ? (
             <p className="mt-6 flex flex-wrap items-baseline gap-x-3 text-white">
-              <span className="text-sm font-medium text-white/80">Starting from</span>
+              <span className="text-sm font-medium text-white/80">{simpleHero.priceIndicative ? "Indicative price from" : "Starting from"}</span>
               <span className="text-[28px] leading-none font-bold text-[#F2B441] sm:text-[34px]">{formatINR(simpleHero.price)}</span>
             </p>
           ) : (

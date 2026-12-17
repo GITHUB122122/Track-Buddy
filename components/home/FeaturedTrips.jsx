@@ -96,7 +96,7 @@ function TripCard({ trip, saved, onSave }) {
               {hasPrice(trip.price) ? (
                 <>
                   {formatINR(trip.price)}
-                  <span className="font-sans text-xs font-medium text-[#0F2A24]/50"> / person</span>
+                  <span className="font-sans text-xs font-medium text-[#0F2A24]/50"> / person{trip.priceIndicative ? " (indicative)" : ""}</span>
                 </>
               ) : (
                 <span className="text-lg">{formatINR(trip.price)}</span>

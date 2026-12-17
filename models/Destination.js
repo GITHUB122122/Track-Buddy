@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { ImageSchema, PUBLISH_STATUSES, modelFor, modelOptions, rowSchema } from "./shared.js";
+import { ImageSchema, PUBLISH_STATUSES, itineraryRow, modelFor, modelOptions, rowSchema } from "./shared.js";
 
 // Destination page. Editor fields (destinationEditor) build the hero, quick facts, seasons,
 // attractions, experiences, FAQs, overview, gallery and extra sections. `layout` keeps the section
@@ -22,6 +22,7 @@ const destinationSchema = new mongoose.Schema(
     heroSubtitle: { type: String, default: "" },
     heroPrice: { type: Number, default: null },
     heroOriginalPrice: { type: Number, default: null },
+    priceIndicative: { type: Boolean, default: false }, // demonstration price, shown as indicative until confirmed
     summary: { type: String, default: "" },
     introduction: { type: String, default: "" },
     quickFacts: { type: [rowSchema({ icon: String, label: String, value: String })], default: [] },
@@ -29,6 +30,13 @@ const destinationSchema = new mongoose.Schema(
     attractions: { type: [imageRow({ title: String, text: String })], default: [] },
     experiences: { type: [imageRow({ title: String, text: String })], default: [] },
     faqs: { type: [rowSchema({ question: String, answer: String })], default: [] },
+    // Package details shared with treks: duration, highlights, day by day itinerary, inclusions and exclusions.
+    duration: { type: String, default: "" },
+    highlights: { type: [rowSchema({ text: String })], default: [] },
+    itinerary: { type: [itineraryRow], default: [] },
+    inclusions: { type: [rowSchema({ text: String })], default: [] },
+    exclusions: { type: [rowSchema({ text: String })], default: [] },
+    provisional: { type: Boolean, default: false }, // sample itinerary and inclusions, flagged until confirmed
     customSections: { type: [rowSchema({ heading: String, body: String })], default: [] },
     // Header Destinations menu: the column it is listed in, and whether it is the menu's featured card.
     // Domestic, International or Pilgrimage (lib/content/navigation.js). The earlier values India and
