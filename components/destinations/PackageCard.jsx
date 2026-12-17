@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Clock, Star } from "lucide-react";
 import SafeImage from "@/components/destinations/SafeImage";
-import { formatDuration, formatINR, getDiscount } from "@/utils/formatters";
+import { formatDuration, formatINR, getDiscount, hasPrice } from "@/utils/formatters";
 
 export default function PackageCard({ pkg }) {
   const discount = getDiscount(pkg.price, pkg.originalPrice);
@@ -34,9 +34,9 @@ export default function PackageCard({ pkg }) {
 
         <div className="mt-3 flex items-end justify-between gap-3 border-t border-white/10 pt-3">
           <div>
-            <p className="text-[11px] font-medium text-white/55">Starting from</p>
+            <p className="text-[11px] font-medium text-white/55">{hasPrice(pkg.price) ? "Starting from" : "Pricing"}</p>
             <p className="flex flex-wrap items-baseline gap-x-2">
-              <span className="text-[17px] font-bold text-white">{formatINR(pkg.price)}</span>
+              <span className={`font-bold text-white ${hasPrice(pkg.price) ? "text-[17px]" : "text-[15px]"}`}>{formatINR(pkg.price)}</span>
               {discount > 0 && (
                 <s className="text-[13px] text-white/45">
                   <span className="sr-only">Original price </span>

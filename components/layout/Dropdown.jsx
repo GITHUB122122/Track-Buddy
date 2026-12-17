@@ -8,6 +8,8 @@ import { ArrowUpRight, ChevronDown } from "lucide-react";
 /** Desktop mega-menu: opens on hover, click or keyboard; closes on Escape or outside click. */
 // Panel size by column count and whether a featured card is shown (menus without one stay compact).
 const LAYOUTS = {
+  "3-feature": { width: "w-[720px]", grid: "grid-cols-[1fr_1fr_1fr_200px]" },
+  "3-plain": { width: "w-[560px]", grid: "grid-cols-3" },
   "2-feature": { width: "w-[640px]", grid: "grid-cols-[1fr_1fr_220px]" },
   "1-feature": { width: "w-[460px]", grid: "grid-cols-[1fr_220px]" },
   "2-plain": { width: "w-[420px]", grid: "grid-cols-2" },
@@ -15,7 +17,7 @@ const LAYOUTS = {
 };
 
 export default function Dropdown({ item }) {
-  const layout = LAYOUTS[`${item.columns.length > 1 ? 2 : 1}-${item.feature ? "feature" : "plain"}`];
+  const layout = LAYOUTS[`${Math.min(Math.max(item.columns.length, 1), 3)}-${item.feature ? "feature" : "plain"}`];
   const [open, setOpen] = useState(false);
   const wrapRef = useRef(null);
   const closeTimer = useRef(null);

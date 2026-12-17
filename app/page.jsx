@@ -57,7 +57,8 @@ export default async function HomePage() {
     marquee: <TrailMarquee />,
     trips: <FeaturedTrips treks={pickBySlug(allTreks, home.featuredTreks, (t) => t.id)} styles={search.styles} regions={search.regions} />,
     why: <WhyTrackBuddy />,
-    destinations: <PopularDestinations destinations={pickBySlug(homeDestinations(destinations, treks), home.featuredDestinations, (d) => d.id)} />,
+    // Without a selection on the admin Homepage page, the six newest destinations fill the mosaic.
+    destinations: <PopularDestinations destinations={pickBySlug(homeDestinations(destinations, treks), home.featuredDestinations, (d) => d.id, (all) => all.slice(0, 6))} />,
     experiences: <AdventureExperiences />,
     departures: <UpcomingDepartures departures={homeDepartures(treks)} />,
     testimonials: <Testimonials items={testimonials} />,

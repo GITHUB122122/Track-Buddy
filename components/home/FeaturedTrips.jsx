@@ -7,7 +7,7 @@ import { ArrowUpRight, CalendarDays, Clock, Heart, Mountain, Star } from "lucide
 import SectionHeading from "@/components/ui/SectionHeading";
 import Button from "@/components/ui/Button";
 import SafeImage from "@/components/destinations/SafeImage";
-import { formatINR } from "@/data/site";
+import { formatINR, hasPrice } from "@/data/site";
 import { MONTHS, filterHomeTreks } from "@/lib/content/homeView";
 
 const INITIAL_COUNT = 8;
@@ -93,8 +93,14 @@ function TripCard({ trip, saved, onSave }) {
               </p>
             )}
             <p className="font-display text-2xl font-semibold text-[#0F2A24]">
-              {formatINR(trip.price)}
-              <span className="font-sans text-xs font-medium text-[#0F2A24]/50"> / person</span>
+              {hasPrice(trip.price) ? (
+                <>
+                  {formatINR(trip.price)}
+                  <span className="font-sans text-xs font-medium text-[#0F2A24]/50"> / person</span>
+                </>
+              ) : (
+                <span className="text-lg">{formatINR(trip.price)}</span>
+              )}
             </p>
           </div>
           <Link

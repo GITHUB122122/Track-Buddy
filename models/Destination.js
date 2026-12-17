@@ -31,8 +31,9 @@ const destinationSchema = new mongoose.Schema(
     faqs: { type: [rowSchema({ question: String, answer: String })], default: [] },
     customSections: { type: [rowSchema({ heading: String, body: String })], default: [] },
     // Header Destinations menu: the column it is listed in, and whether it is the menu's featured card.
-    // Older records without a category are listed under India, where the static menu placed them.
-    navCategory: { type: String, enum: ["India", "Beyond Borders"], default: "India" },
+    // Domestic, International or Pilgrimage (lib/content/navigation.js). The earlier values India and
+    // Beyond Borders are still accepted and listed under Domestic and International.
+    navCategory: { type: String, enum: ["Domestic", "International", "Pilgrimage", "India", "Beyond Borders"], default: "Domestic" },
     navFeatured: { type: Boolean, default: false },
     navTagline: { type: String, default: "" },
     // Imported page structure: hero slides, section order and unmanaged sections (see lib/content/destinations.js).

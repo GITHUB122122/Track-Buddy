@@ -1,10 +1,12 @@
 // Shared formatting helpers for destination pages. Destination agnostic.
 
-export { formatINR } from "@/data/site";
+import { hasPrice } from "@/data/site";
 
-/** Whole percentage saved versus the original price; 0 when there is no saving. */
+export { formatINR, hasPrice } from "@/data/site";
+
+/** Whole percentage saved versus the original price; 0 when there is no saving or no confirmed price. */
 export const getDiscount = (price, originalPrice) =>
-  originalPrice > price ? Math.round(((originalPrice - price) / originalPrice) * 100) : 0;
+  hasPrice(price) && originalPrice > price ? Math.round(((originalPrice - price) / originalPrice) * 100) : 0;
 
 /** "5 days 4 nights", with singular forms for 1. */
 export const formatDuration = (days, nights) =>
