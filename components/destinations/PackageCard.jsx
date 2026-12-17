@@ -34,7 +34,7 @@ export default function PackageCard({ pkg }) {
 
         <div className="mt-3 flex items-end justify-between gap-3 border-t border-white/10 pt-3">
           <div>
-            <p className="text-[11px] font-medium text-white/55">{hasPrice(pkg.price) ? "Starting from" : "Pricing"}</p>
+            <p className="text-[11px] font-medium text-white/55">{hasPrice(pkg.price) ? (pkg.priceIndicative ? "Indicative price from" : "Starting from") : "Pricing"}</p>
             <p className="flex flex-wrap items-baseline gap-x-2">
               <span className={`font-bold text-white ${hasPrice(pkg.price) ? "text-[17px]" : "text-[15px]"}`}>{formatINR(pkg.price)}</span>
               {discount > 0 && (

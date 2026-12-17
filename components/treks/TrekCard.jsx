@@ -54,7 +54,7 @@ export default function TrekCard({ trek, categoryLabel }) {
 
         <div className="mt-auto pt-4">
           <div className="border-t border-white/10 pt-3">
-            <p className="text-[11px] font-medium text-white/55">{hasPrice(trek.price) ? "Starting from" : "Pricing"}</p>
+            <p className="text-[11px] font-medium text-white/55">{hasPrice(trek.price) ? (trek.priceIndicative ? "Indicative price from" : "Starting from") : "Pricing"}</p>
             <p className="flex flex-wrap items-baseline gap-x-2">
               <span className={`font-bold text-[#F2B441] ${hasPrice(trek.price) ? "text-[19px]" : "text-[16px]"}`}>{formatINR(trek.price)}</span>
               {discount > 0 && (

@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarDays, Check, X } from "lucide-react";
+import { ArrowRight, CalendarDays } from "lucide-react";
 import Button from "@/components/ui/Button";
 import DestinationHeading from "@/components/destinations/DestinationHeading";
 import DestinationQuickFacts from "@/components/destinations/DestinationQuickFacts";
@@ -8,6 +8,8 @@ import { formatINR } from "@/utils/formatters";
 import PageHero from "@/components/content/PageHero";
 import { GallerySection, OverviewSection } from "@/components/destinations/DestinationExtras";
 import { upcomingDepartures } from "@/lib/content/departures";
+import ItineraryAccordion from "@/components/content/ItineraryAccordion";
+import { HighlightsSection, InclusionsSection, PROVISIONAL_NOTE } from "@/components/content/PackageSections";
 
 const filled = (text) => typeof text === "string" && text.trim() !== "";
 const filledItems = (items = [], key) => (items ?? []).filter((item) => filled(item?.[key]));
@@ -57,7 +59,7 @@ export default function TrekDetailPage({ data, emptyNote = null }) {
       >
         {price > 0 ? (
           <p className="mt-6 flex flex-wrap items-baseline gap-x-3 text-white">
-            <span className="text-sm font-medium text-white/80">Starting from</span>
+            <span className="text-sm font-medium text-white/80">{data.priceIndicative ? "Indicative price from" : "Starting from"}</span>
             <span className="text-[28px] leading-none font-bold text-[#F2B441] sm:text-[34px]">{formatINR(price)}</span>
             <span className="text-sm text-white/70">per person</span>
           </p>
@@ -74,81 +76,17 @@ export default function TrekDetailPage({ data, emptyNote = null }) {
 
       <OverviewSection content={{ id: "trek-overview", title: { lead: "About the ", highlight: "trek", tail: "" }, summary: "", introduction: data.introduction }} />
 
-      {highlights.length > 0 && (
-        <section aria-labelledby="highlights-heading" className="py-12 lg:py-14">
-          <div className="mx-auto max-w-7xl px-5 sm:px-8">
-            <DestinationHeading id="highlights-heading" title={{ lead: "Trek ", highlight: "highlights", tail: "" }} />
-            <ul className="mx-auto mt-8 grid max-w-5xl gap-3 sm:grid-cols-2">
-              {highlights.map((h) => (
-                <li key={h._id} className="flex gap-3 rounded-2xl border border-[#0F2A24]/8 bg-white p-4 shadow-[0_12px_30px_-24px_rgba(15,42,36,0.45)]">
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#F2B441]/25 text-[#0F2A24]">
-                    <Check aria-hidden="true" className="h-4 w-4" />
-                  </span>
-                  <span className="text-[15px] leading-relaxed text-[#0F2A24]/80">{h.text}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      )}
+      <HighlightsSection content={{ id: "trek-highlights", title: { lead: "Trek ", highlight: "highlights", tail: "" }, items: highlights }} />
 
       <GallerySection content={{ id: "trek-gallery", images: data.gallery ?? [], name, title: { lead: "Moments from the ", highlight: "trail", tail: "" } }} />
 
-      {itinerary.length > 0 && (
-        <section aria-labelledby="itinerary-heading" className="bg-[#0F2A24] py-14 lg:py-16">
-          <div className="mx-auto max-w-7xl px-5 sm:px-8">
-            <DestinationHeading id="itinerary-heading" title={{ lead: "Day by day ", highlight: "itinerary", tail: "" }} dark />
-            <ol className="mx-auto mt-10 max-w-3xl space-y-0">
-              {itinerary.map((day, i) => (
-                <li key={day._id} className="relative flex gap-5 pb-8 last:pb-0">
-                  {i < itinerary.length - 1 && <span aria-hidden="true" className="absolute top-12 bottom-0 left-6 w-px bg-white/15" />}
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-[#F2B441]/60 text-sm font-bold text-[#F2B441]">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <div className="min-w-0 pt-1">
-                    <p className="text-xs font-semibold tracking-wide text-[#F2B441] uppercase">Day {i + 1}</p>
-                    <h3 className="mt-1 text-xl font-bold text-white">{day.title || `Day ${i + 1}`}</h3>
-                    {(filled(day.distance) || filled(day.altitude)) && (
-                      <p className="mt-1 text-sm text-white/55">{[day.distance, day.altitude].filter(filled).join(" · ")}</p>
-                    )}
-                    {filled(day.details) && <p className="mt-2 text-[15px] leading-relaxed whitespace-pre-line text-white/75">{day.details}</p>}
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-      )}
+      <ItineraryAccordion
+        content={{ id: "trek-itinerary", title: { lead: "Day by day ", highlight: "itinerary", tail: "" }, note: data.provisional ? PROVISIONAL_NOTE : "", days: itinerary }}
+      />
 
-      {(inclusions.length > 0 || exclusions.length > 0) && (
-        <section aria-labelledby="inclusions-heading" className="py-12 lg:py-16">
-          <div className="mx-auto max-w-7xl px-5 sm:px-8">
-            <DestinationHeading id="inclusions-heading" title={{ lead: "What's ", highlight: "included", tail: "" }} />
-            <div className="mx-auto mt-8 grid max-w-5xl gap-4 md:grid-cols-2">
-              {[
-                { title: "Included", items: inclusions, Icon: Check, tone: "bg-[#2F7A55]/12 text-[#2F7A55]" },
-                { title: "Not included", items: exclusions, Icon: X, tone: "bg-[#B42318]/10 text-[#B42318]" },
-              ]
-                .filter((group) => group.items.length > 0)
-                .map(({ title, items, Icon, tone }) => (
-                  <div key={title} className="rounded-2xl border border-[#0F2A24]/8 bg-white p-6 shadow-[0_12px_30px_-24px_rgba(15,42,36,0.45)]">
-                    <h3 className="text-lg font-bold text-[#0F2A24]">{title}</h3>
-                    <ul className="mt-4 space-y-3">
-                      {items.map((item) => (
-                        <li key={item._id} className="flex gap-3 text-[15px] leading-relaxed text-[#0F2A24]/75">
-                          <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full ${tone}`}>
-                            <Icon aria-hidden="true" className="h-3 w-3" />
-                          </span>
-                          {item.text}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-            </div>
-          </div>
-        </section>
-      )}
+      <InclusionsSection
+        content={{ id: "trek-inclusions", title: { lead: "What's ", highlight: "included", tail: "" }, note: data.provisional ? PROVISIONAL_NOTE : "", inclusions, exclusions }}
+      />
 
       {schedule.length > 0 && (
         <section id="departures" aria-labelledby="departures-heading" className="pt-4 pb-12 lg:pb-16">

@@ -38,6 +38,9 @@ function withCategoryOptions(schema, data) {
     sections: schema.sections.map((s) => ({ ...s, fields: s.fields.map((f) => (f.type === "checklist" && f.name === "categories" ? { ...f, options } : f)) })),
   };
 }
+/** List price: the amount, marked when it is an indicative placeholder, or Price on request. */
+const priceLabel = (price, indicative) => (formatCurrency(price) ? `${formatCurrency(price)}${indicative ? " (indicative)" : ""}` : "Price on request");
+
 const blogCategoryOptions = blogEditor.sections.flatMap((s) => s.fields).find((f) => f.name === "category").options;
 
 export const contentTypes = {
@@ -63,7 +66,7 @@ export const contentTypes = {
     ],
     extraColumns: [
       { key: "duration", label: "Duration", hideBelow: "lg" },
-      { key: "price", label: "Price", hideBelow: "md", render: (item) => formatCurrency(item.price) || "Price on request" },
+      { key: "price", label: "Price", hideBelow: "md", render: (item) => priceLabel(item.price, item.priceIndicative) },
     ],
   },
   trekRegions: {
@@ -135,6 +138,7 @@ export const contentTypes = {
     ],
     extraColumns: [
       { key: "navCategory", label: "Category", hideBelow: "md", render: (item) => destinationCategory(item.navCategory) },
+      { key: "heroPrice", label: "Price", hideBelow: "lg", render: (item) => priceLabel(item.heroPrice, item.priceIndicative) },
       { key: "location", label: "Location", hideBelow: "lg" },
     ],
   },

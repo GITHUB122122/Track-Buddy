@@ -30,6 +30,48 @@ const faqRepeater = {
   ],
 };
 
+// Package sections shared by the trek and destination editors.
+const highlightsRepeater = (label) => ({ type: "repeater", name: "highlights", label, itemLabel: "Highlight", addLabel: "Add highlight", fields: [{ name: "text", label: "Highlight", type: "text" }] });
+
+const itinerarySection = {
+  id: "itinerary",
+  title: "Day by day itinerary",
+  description: "Shown as an expandable day by day list. Use the arrows to reorder days.",
+  fields: [
+    {
+      type: "switch",
+      name: "provisional",
+      label: "Sample content",
+      switchLabel: "Mark the itinerary and inclusions as provisional until confirmed",
+      help: "Shows a provisional note on the page. Turn off once the plan is confirmed.",
+    },
+    {
+      type: "repeater",
+      name: "itinerary",
+      label: "Itinerary",
+      itemLabel: "Day",
+      numbered: true,
+      addLabel: "Add day",
+      fields: [
+        { name: "title", label: "Title", type: "text", placeholder: "e.g. Dehradun to Sankri" },
+        { name: "details", label: "Details", type: "richtext", toolbar: "basic" },
+        { name: "distance", label: "Distance or drive time", type: "text", half: true },
+        { name: "altitude", label: "Altitude", type: "text", half: true },
+        { name: "image", label: "Photo (optional)", type: "image" },
+      ],
+    },
+  ],
+};
+
+const inclusionsSection = {
+  id: "inclusions",
+  title: "Inclusions and exclusions",
+  fields: [
+    { type: "repeater", name: "inclusions", label: "Included", itemLabel: "Inclusion", addLabel: "Add inclusion", fields: [{ name: "text", label: "Included item", type: "text" }] },
+    { type: "repeater", name: "exclusions", label: "Not included", itemLabel: "Exclusion", addLabel: "Add exclusion", fields: [{ name: "text", label: "Excluded item", type: "text" }] },
+  ],
+};
+
 /** Search and sharing fields of a page. Empty fields fall back to the page name, summary and cover. */
 const seoSection = (example) => ({
   id: "seo",
@@ -73,7 +115,8 @@ export const trekEditor = {
           half: true,
         },
         { type: "text", name: "location", label: "Location", placeholder: "e.g. Sankri, Uttarkashi", half: true },
-        { type: "number", name: "price", label: "Price per person (₹)", half: true, help: "Leave empty until the price is confirmed. The website then shows Price on request." },
+        { type: "number", name: "price", label: "Price per person (₹)", half: true, help: "Leave empty to show Price on request on the website." },
+        { type: "switch", name: "priceIndicative", label: "Indicative price", switchLabel: "Show as an indicative price until the client confirms it", help: "Turn off once the price is confirmed.", half: true },
         { type: "text", name: "duration", label: "Duration", placeholder: "e.g. 6 days, 5 nights", required: true, half: true },
         { type: "select", name: "difficulty", label: "Difficulty", options: ["Easy", "Easy to moderate", "Moderate", "Moderate to difficult", "Difficult"], emptyLabel: "Not specified", half: true, help: "Optional. Leave as Not specified to hide the difficulty on the website." },
         { type: "text", name: "altitude", label: "Maximum altitude", placeholder: "e.g. 12,500 ft", half: true },
@@ -135,44 +178,11 @@ export const trekEditor = {
       fields: [
         { type: "textarea", name: "summary", label: "Short description", required: true, help: "One or two sentences shown under the trek name." },
         { type: "richtext", name: "introduction", label: "Detailed introduction", toolbar: "basic" },
-        {
-          type: "repeater",
-          name: "highlights",
-          label: "Trek highlights",
-          itemLabel: "Highlight",
-          addLabel: "Add highlight",
-          fields: [{ name: "text", label: "Highlight", type: "text" }],
-        },
+        highlightsRepeater("Trek highlights"),
       ],
     },
-    {
-      id: "itinerary",
-      title: "Day by day itinerary",
-      fields: [
-        {
-          type: "repeater",
-          name: "itinerary",
-          label: "Itinerary",
-          itemLabel: "Day",
-          numbered: true,
-          addLabel: "Add day",
-          fields: [
-            { name: "title", label: "Title", type: "text", placeholder: "e.g. Dehradun to Sankri" },
-            { name: "details", label: "Details", type: "textarea" },
-            { name: "distance", label: "Distance or drive time", type: "text", half: true },
-            { name: "altitude", label: "Altitude", type: "text", half: true },
-          ],
-        },
-      ],
-    },
-    {
-      id: "inclusions",
-      title: "Inclusions and exclusions",
-      fields: [
-        { type: "repeater", name: "inclusions", label: "Included", itemLabel: "Inclusion", addLabel: "Add inclusion", fields: [{ name: "text", label: "Included item", type: "text" }] },
-        { type: "repeater", name: "exclusions", label: "Not included", itemLabel: "Exclusion", addLabel: "Add exclusion", fields: [{ name: "text", label: "Excluded item", type: "text" }] },
-      ],
-    },
+    itinerarySection,
+    inclusionsSection,
     { id: "faqs", title: "FAQs", fields: [faqRepeater] },
     seoSection("Kedarkantha Winter Trek | Tripophile"),
   ],
@@ -204,6 +214,7 @@ export const destinationEditor = {
         { type: "slug", name: "slug", label: "URL slug", source: "name", prefix: "/destinations/", required: true },
         { type: "text", name: "region", label: "Region", placeholder: "e.g. Western Himalaya", required: true, half: true },
         { type: "text", name: "location", label: "Location", placeholder: "e.g. India", half: true },
+        { type: "text", name: "duration", label: "Duration", placeholder: "e.g. 6 days, 5 nights", half: true },
         {
           type: "text",
           name: "trekRegion",
@@ -240,8 +251,9 @@ export const destinationEditor = {
         { type: "text", name: "heroAccent", label: "Highlighted phrase", help: "Part of the heading shown in golden italics, e.g. the Himalayas.", half: true },
         { type: "text", name: "heroCta", label: "Button label", placeholder: "e.g. Explore Treks", half: true },
         { type: "textarea", name: "heroSubtitle", label: "Hero subtitle" },
-        { type: "number", name: "heroPrice", label: "Starting price (₹)", half: true, help: "Leave empty until the price is confirmed. The website then shows Price on request." },
+        { type: "number", name: "heroPrice", label: "Starting price (₹)", half: true, help: "Leave empty to show Price on request on the website." },
         { type: "number", name: "heroOriginalPrice", label: "Original price (₹)", half: true },
+        { type: "switch", name: "priceIndicative", label: "Indicative price", switchLabel: "Show as an indicative price until the client confirms it", help: "Turn off once the price is confirmed.", half: true },
       ],
     },
     {
@@ -250,6 +262,7 @@ export const destinationEditor = {
       fields: [
         { type: "textarea", name: "summary", label: "Short description", required: true },
         { type: "richtext", name: "introduction", label: "Detailed introduction", toolbar: "basic" },
+        highlightsRepeater("Highlights"),
       ],
     },
     {
@@ -327,6 +340,8 @@ export const destinationEditor = {
         },
       ],
     },
+    itinerarySection,
+    inclusionsSection,
     { id: "faqs", title: "FAQs", fields: [faqRepeater] },
     {
       id: "custom",

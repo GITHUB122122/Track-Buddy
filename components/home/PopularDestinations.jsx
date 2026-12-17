@@ -61,7 +61,7 @@ export default function PopularDestinations({ destinations = [] }) {
                 </div>
                 {d.from && (
                   <p className="text-right text-xs text-white/60">
-                    from
+                    {d.fromIndicative ? "indicative from" : "from"}
                     <span className="block font-display text-lg text-[#F2B441]">{formatINR(d.from)}</span>
                   </p>
                 )}
