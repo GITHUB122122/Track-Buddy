@@ -55,12 +55,14 @@ export default function TrekDetailPage({ data, emptyNote = null }) {
         accent={words.length > 1 ? words.at(-1) : ""}
         description={data.summary}
       >
-        {price > 0 && (
+        {price > 0 ? (
           <p className="mt-6 flex flex-wrap items-baseline gap-x-3 text-white">
             <span className="text-sm font-medium text-white/80">Starting from</span>
             <span className="text-[28px] leading-none font-bold text-[#F2B441] sm:text-[34px]">{formatINR(price)}</span>
             <span className="text-sm text-white/70">per person</span>
           </p>
+        ) : (
+          <p className="mt-6 text-xl font-bold text-[#F2B441] sm:text-2xl">{formatINR(null)}</p>
         )}
         <Button href={departures.length || schedule.length ? "#departures" : "/contact"} size="md" className="mt-7">
           Enquire Now

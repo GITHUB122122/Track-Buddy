@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "create-admin": "node --env-file=.env.local --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/create-admin.mjs",
-    "migrate-content": "node --env-file=.env.local --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/lib/register-alias.mjs scripts/migrate-content.mjs"
+    "migrate-content": "node --env-file=.env.local --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/lib/register-alias.mjs scripts/migrate-content.mjs",
+    "update-catalogue": "node --env-file=.env.local --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/lib/register-alias.mjs scripts/update-catalogue.mjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

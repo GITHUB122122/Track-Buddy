@@ -1,7 +1,7 @@
 import { CalendarDays, Clock } from "lucide-react";
 import Button from "@/components/ui/Button";
 import SafeImage from "@/components/destinations/SafeImage";
-import { formatDuration, formatINR, getDiscount } from "@/utils/formatters";
+import { formatDuration, formatINR, getDiscount, hasPrice } from "@/utils/formatters";
 
 /**
  * Trek package card in the same dark green style as the destination package cards.
@@ -54,9 +54,9 @@ export default function TrekCard({ trek, categoryLabel }) {
 
         <div className="mt-auto pt-4">
           <div className="border-t border-white/10 pt-3">
-            <p className="text-[11px] font-medium text-white/55">Starting from</p>
+            <p className="text-[11px] font-medium text-white/55">{hasPrice(trek.price) ? "Starting from" : "Pricing"}</p>
             <p className="flex flex-wrap items-baseline gap-x-2">
-              <span className="text-[19px] font-bold text-[#F2B441]">{formatINR(trek.price)}</span>
+              <span className={`font-bold text-[#F2B441] ${hasPrice(trek.price) ? "text-[19px]" : "text-[16px]"}`}>{formatINR(trek.price)}</span>
               {discount > 0 && (
                 <s className="text-[13px] text-white/45">
                   <span className="sr-only">Original price </span>

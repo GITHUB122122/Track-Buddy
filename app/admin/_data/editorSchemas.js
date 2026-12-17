@@ -12,6 +12,7 @@
 import { destinationIcons } from "@/components/destinations/icons";
 import { blogCategories } from "@/data/blog";
 import { DEFAULT_TREK_CATEGORIES } from "@/lib/content/trekCategories";
+import { DESTINATION_CATEGORIES } from "@/lib/content/navigation";
 
 // Suggested regions for the trek editor; regions already used by saved treks are added in the admin.
 export const trekRegionSuggestions = ["Uttarakhand", "Himachal Pradesh", "Kashmir", "Ladakh", "Sikkim"];
@@ -72,7 +73,7 @@ export const trekEditor = {
           half: true,
         },
         { type: "text", name: "location", label: "Location", placeholder: "e.g. Sankri, Uttarkashi", half: true },
-        { type: "number", name: "price", label: "Price per person (₹)", required: true, half: true },
+        { type: "number", name: "price", label: "Price per person (₹)", half: true, help: "Leave empty until the price is confirmed. The website then shows Price on request." },
         { type: "text", name: "duration", label: "Duration", placeholder: "e.g. 6 days, 5 nights", required: true, half: true },
         { type: "select", name: "difficulty", label: "Difficulty", options: ["Easy", "Easy to moderate", "Moderate", "Moderate to difficult", "Difficult"], emptyLabel: "Not specified", half: true, help: "Optional. Leave as Not specified to hide the difficulty on the website." },
         { type: "text", name: "altitude", label: "Maximum altitude", placeholder: "e.g. 12,500 ft", half: true },
@@ -218,7 +219,7 @@ export const destinationEditor = {
       title: "Navigation menu",
       description: "Where this destination appears in the website's Destinations menu once published.",
       fields: [
-        { type: "select", name: "navCategory", label: "Menu category", options: ["India", "Beyond Borders"], defaultValue: "India", required: true, half: true },
+        { type: "select", name: "navCategory", label: "Menu category", options: DESTINATION_CATEGORIES, defaultValue: DESTINATION_CATEGORIES[0], required: true, half: true, help: "The Destinations menu column: Domestic, International or Pilgrimage." },
         {
           type: "switch",
           name: "navFeatured",
@@ -239,7 +240,7 @@ export const destinationEditor = {
         { type: "text", name: "heroAccent", label: "Highlighted phrase", help: "Part of the heading shown in golden italics, e.g. the Himalayas.", half: true },
         { type: "text", name: "heroCta", label: "Button label", placeholder: "e.g. Explore Treks", half: true },
         { type: "textarea", name: "heroSubtitle", label: "Hero subtitle" },
-        { type: "number", name: "heroPrice", label: "Starting price (₹)", half: true },
+        { type: "number", name: "heroPrice", label: "Starting price (₹)", half: true, help: "Leave empty until the price is confirmed. The website then shows Price on request." },
         { type: "number", name: "heroOriginalPrice", label: "Original price (₹)", half: true },
       ],
     },

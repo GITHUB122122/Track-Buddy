@@ -342,4 +342,8 @@ export const footerLinks = [
   },
 ];
 
-export const formatINR = (n) => `₹${n.toLocaleString("en-IN")}`;
+/** Shown wherever a listing has no confirmed price yet. */
+export const PRICE_ON_REQUEST = "Price on request";
+/** True for a confirmed (positive) rupee amount. */
+export const hasPrice = (n) => n !== null && n !== "" && Number.isFinite(Number(n)) && Number(n) > 0;
+export const formatINR = (n) => (hasPrice(n) ? `₹${Number(n).toLocaleString("en-IN")}` : PRICE_ON_REQUEST);

@@ -5,6 +5,7 @@
 import { blogEditor, departureEditor, destinationEditor, trekEditor, trekRegionEditor } from "@/app/admin/_data/editorSchemas";
 import { formatCurrency } from "@/app/admin/_components/format";
 import { mergeCategories } from "@/lib/content/trekCategories";
+import { DESTINATION_CATEGORIES, destinationCategory } from "@/lib/content/navigation";
 import { availabilityOf, finalPrice, seatsLeft } from "@/lib/content/departures";
 
 /** Departure trek dropdown: every saved trek, drafts marked, so batches can be prepared before publishing. */
@@ -62,7 +63,7 @@ export const contentTypes = {
     ],
     extraColumns: [
       { key: "duration", label: "Duration", hideBelow: "lg" },
-      { key: "price", label: "Price", hideBelow: "md", render: (item) => formatCurrency(item.price) },
+      { key: "price", label: "Price", hideBelow: "md", render: (item) => formatCurrency(item.price) || "Price on request" },
     ],
   },
   trekRegions: {
@@ -127,9 +128,15 @@ export const contentTypes = {
     descriptionKey: "summary",
     categoryKey: "region",
     categoryLabel: "Region",
-    searchKeys: ["name", "region", "location", "summary"],
-    filters: [{ key: "status", label: "All statuses", options: ["Published", "Draft"] }],
-    extraColumns: [{ key: "location", label: "Location", hideBelow: "lg" }],
+    searchKeys: ["name", "region", "location", "summary", "navCategory"],
+    filters: [
+      { key: "navCategory", label: "All categories", options: DESTINATION_CATEGORIES },
+      { key: "status", label: "All statuses", options: ["Published", "Draft"] },
+    ],
+    extraColumns: [
+      { key: "navCategory", label: "Category", hideBelow: "md", render: (item) => destinationCategory(item.navCategory) },
+      { key: "location", label: "Location", hideBelow: "lg" },
+    ],
   },
   blogs: {
     collection: "blogs",

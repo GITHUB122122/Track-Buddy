@@ -190,7 +190,7 @@ export const faqPage = {
           question: "Which destinations do you cover?",
           answer:
             "Our destination pages show where we currently travel, along with highlights, seasons and suggested experiences for each region.",
-          link: { label: "Explore Uttarakhand", href: "/destinations/uttarakhand" },
+          link: { label: "Explore Uttarakhand treks", href: "/treks/uttarakhand" },
         },
         {
           question: "When is the best time to visit the mountains?",
