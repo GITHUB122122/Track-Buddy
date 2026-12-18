@@ -76,9 +76,11 @@ export default function TrekDetailPage({ data, emptyNote = null }) {
 
       <OverviewSection content={{ id: "trek-overview", title: { lead: "About the ", highlight: "trek", tail: "" }, summary: "", introduction: data.introduction }} />
 
-      <HighlightsSection content={{ id: "trek-highlights", title: { lead: "Trek ", highlight: "highlights", tail: "" }, items: highlights }} />
+      <GallerySection
+        content={{ id: "trek-gallery", images: data.gallery ?? [], exclude: [data.cover?.url], name, title: { lead: "Moments from the ", highlight: "trail", tail: "" } }}
+      />
 
-      <GallerySection content={{ id: "trek-gallery", images: data.gallery ?? [], name, title: { lead: "Moments from the ", highlight: "trail", tail: "" } }} />
+      <HighlightsSection content={{ id: "trek-highlights", title: { lead: "Trek ", highlight: "highlights", tail: "" }, items: highlights }} />
 
       <ItineraryAccordion
         content={{ id: "trek-itinerary", title: { lead: "Day by day ", highlight: "itinerary", tail: "" }, note: data.provisional ? PROVISIONAL_NOTE : "", days: itinerary }}
@@ -149,7 +151,14 @@ export default function TrekDetailPage({ data, emptyNote = null }) {
 
       {faqs.length > 0 && (
         <DestinationFAQ
-          content={{ id: "trek-faq", title: { lead: "Frequently asked ", highlight: "questions", tail: "" }, items: faqs, defaultOpen: 0 }}
+          content={{
+            id: "trek-faq",
+            title: { lead: "Frequently asked ", highlight: "questions", tail: "" },
+            items: faqs,
+            defaultOpen: 0,
+            variant: "split",
+            image: data.cover?.url ? data.cover : (data.gallery ?? []).find((g) => g?.url),
+          }}
         />
       )}
 

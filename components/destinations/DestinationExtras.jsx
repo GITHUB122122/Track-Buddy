@@ -14,26 +14,55 @@ export function OverviewSection({ content }) {
   const { id = "overview", title, summary, introduction } = content;
   if (!filled(summary) && !sanitizeRichText(introduction)) return null;
   return (
-    <section aria-labelledby={`${id}-heading`} className="py-12 lg:py-16">
+    <section aria-labelledby={`${id}-heading`} className="py-10 lg:py-12">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <DestinationHeading id={`${id}-heading`} title={title} subtitle={summary} />
-        <RichTextRenderer html={introduction} className="mx-auto mt-8 max-w-3xl" />
+        <RichTextRenderer html={introduction} className="mx-auto mt-6 max-w-3xl" />
       </div>
     </section>
   );
 }
 
-/** Photo gallery: a large lead image with smaller tiles. */
+// Tile sizes for `n` photos so the grid never leaves empty cells: two columns on phones, four on
+// large screens, with a large lead photo. Class names are written out in full for Tailwind.
+function tileClass(i, n) {
+  const mobile = i === 0 ? "col-span-2 row-span-2" : n % 2 === 0 && i === n - 1 ? "col-span-2" : "";
+  let large;
+  if (n === 1) large = "lg:col-span-4 lg:row-span-2";
+  else if (n === 2) large = "lg:col-span-2 lg:row-span-2";
+  else if (i === 0) large = "lg:col-span-2 lg:row-span-2";
+  else if (n === 3) large = "lg:col-span-2 lg:row-span-1";
+  else if (n === 4) large = i === 1 ? "lg:col-span-2 lg:row-span-1" : "lg:col-span-1 lg:row-span-1";
+  else if (i <= 4) large = "lg:col-span-1 lg:row-span-1";
+  else {
+    // Rows of four after the first five photos; a short last row stretches to fill the width.
+    const rest = n - 5;
+    const short = rest % 4;
+    const pos = i - 5 - (rest - short);
+    if (!short || pos < 0) large = "lg:col-span-1 lg:row-span-1";
+    else if (short === 1) large = "lg:col-span-4 lg:row-span-1";
+    else if (short === 2) large = "lg:col-span-2 lg:row-span-1";
+    else large = pos === 0 ? "lg:col-span-2 lg:row-span-1" : "lg:col-span-1 lg:row-span-1";
+  }
+  return `${mobile} ${large}`;
+}
+
+/**
+ * Photo gallery: a large lead photo with smaller tiles, sized for any number of photos.
+ * Repeated photos, and those in `exclude` (the page's hero photo), are shown once at most.
+ */
 export function GallerySection({ content }) {
-  const { id = "gallery", images = [], name, title } = content;
+  const { id = "gallery", name, title, exclude = [] } = content;
+  const seen = new Set(exclude.filter(Boolean));
+  const images = (content.images ?? []).filter((img) => img?.url && !seen.has(img.url) && seen.add(img.url));
   if (images.length === 0) return null;
   return (
-    <section aria-labelledby={`${id}-heading`} className="py-12 lg:py-14">
+    <section aria-labelledby={`${id}-heading`} className="py-10 lg:py-12">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <DestinationHeading id={`${id}-heading`} title={title} />
-        <ul className="mt-8 grid auto-rows-[160px] grid-cols-2 gap-3 sm:auto-rows-[200px] sm:gap-4 lg:grid-cols-4">
+        <ul className="mt-6 grid auto-rows-[150px] grid-cols-2 gap-3 sm:auto-rows-[200px] sm:gap-4 lg:grid-cols-4">
           {images.map((image, i) => (
-            <li key={image.id ?? image.url} className={`relative overflow-hidden rounded-2xl bg-[#0F2A24]/10 ${i === 0 && images.length > 2 ? "col-span-2 row-span-2" : ""}`}>
+            <li key={image.id ?? image.url} className={`relative overflow-hidden rounded-2xl bg-[#0F2A24]/10 ${tileClass(i, images.length)}`}>
               <SafeImage
                 src={image.url}
                 alt={image.alt || `${name} photo ${i + 1}`}

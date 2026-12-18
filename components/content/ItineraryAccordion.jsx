@@ -28,14 +28,14 @@ export default function ItineraryAccordion({ content }) {
     });
 
   return (
-    <section aria-labelledby={headingId} className="py-12 lg:py-16">
+    <section aria-labelledby={headingId} className="py-10 lg:py-12">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <DestinationHeading id={headingId} title={content.title} subtitle={content.subtitle} />
         {filled(content.note) && (
           <p className="mx-auto mt-4 w-fit rounded-full bg-[#F2B441]/20 px-4 py-1.5 text-center text-xs font-semibold text-[#0F2A24]">{content.note}</p>
         )}
 
-        <ol className="mx-auto mt-8 max-w-3xl space-y-3">
+        <ol className="mx-auto mt-6 max-w-3xl space-y-3">
           {days.map((day, i) => {
             const isOpen = open.has(i);
             const buttonId = `${baseId}-d${i}`;
