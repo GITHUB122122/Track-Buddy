@@ -12,10 +12,10 @@ export function HighlightsSection({ content }) {
   if (!items.length) return null;
   const headingId = `${content.id ?? "highlights"}-heading`;
   return (
-    <section aria-labelledby={headingId} className="py-12 lg:py-14">
+    <section aria-labelledby={headingId} className="py-10 lg:py-12">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <DestinationHeading id={headingId} title={content.title} />
-        <ul className="mx-auto mt-8 grid max-w-5xl gap-3 sm:grid-cols-2">
+        <ul className="mx-auto mt-6 grid max-w-5xl gap-3 sm:grid-cols-2">
           {items.map((h, i) => (
             <li key={h._id ?? i} className="flex gap-3 rounded-2xl border border-[#0F2A24]/8 bg-white p-4 shadow-[0_12px_30px_-24px_rgba(15,42,36,0.45)]">
               <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#F2B441]/25 text-[#0F2A24]">
@@ -39,13 +39,13 @@ export function InclusionsSection({ content }) {
   if (!groups.length) return null;
   const headingId = `${content.id ?? "inclusions"}-heading`;
   return (
-    <section aria-labelledby={headingId} className="py-12 lg:py-16">
+    <section aria-labelledby={headingId} className="py-10 lg:py-12">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <DestinationHeading id={headingId} title={content.title} />
         {filled(content.note) && (
           <p className="mx-auto mt-4 w-fit rounded-full bg-[#F2B441]/20 px-4 py-1.5 text-center text-xs font-semibold text-[#0F2A24]">{content.note}</p>
         )}
-        <div className="mx-auto mt-8 grid max-w-5xl gap-4 md:grid-cols-2">
+        <div className="mx-auto mt-6 grid max-w-5xl gap-4 md:grid-cols-2">
           {groups.map(({ title, items, Icon, tone }) => (
             <div key={title} className="rounded-2xl border border-[#0F2A24]/8 bg-white p-6 shadow-[0_12px_30px_-24px_rgba(15,42,36,0.45)]">
               <h3 className="text-lg font-bold text-[#0F2A24]">{title}</h3>
