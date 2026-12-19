@@ -12,7 +12,7 @@ function LogoTile({ logo, showStatus }) {
       </div>
       <figcaption className="line-clamp-2 text-center text-xs leading-snug font-semibold text-[#0F2A24]/70">{logo.organisation}</figcaption>
       {logo.placeholder ? (
-        <span className="rounded-full bg-[#F2B441]/20 px-2 py-0.5 text-[10px] font-semibold text-[#0F2A24]">Sample placeholder, local only</span>
+        <span className="rounded-full bg-[#F2B441]/20 px-2 py-0.5 text-[10px] font-semibold text-[#0F2A24]">Sample logo for review</span>
       ) : showStatus && !logo.verified && (
         <span className="rounded-full bg-[#F2B441]/20 px-2 py-0.5 text-[10px] font-semibold text-[#0F2A24]">Not verified, hidden on the live site</span>
       )}

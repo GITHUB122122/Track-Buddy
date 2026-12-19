@@ -5,6 +5,19 @@ import Image from "next/image";
 
 export const FALLBACK_IMAGE = "/images/shared/fallback.svg";
 
+// Unsplash photos are resized by Unsplash's own image CDN (as its guidelines ask), not by this server:
+// on a small host the Next optimizer took over 10 seconds per photo on a cold cache and failed on the
+// largest ones. Never wider than the stored URL asks for (w), so resolution stays as before.
+const isUnsplash = (src) => typeof src === "string" && src.startsWith("https://images.unsplash.com/");
+function unsplashLoader({ src, width, quality }) {
+  const url = new URL(src);
+  const max = Number(url.searchParams.get("w")) || width;
+  url.searchParams.set("w", String(Math.min(width, max)));
+  url.searchParams.set("q", String(quality ?? 75));
+  url.searchParams.set("auto", "format");
+  return url.toString();
+}
+
 // Light tint shown in the image's own box until the photo arrives (removed once loaded, so logos
 // with transparent backgrounds are unaffected).
 const LOADING_TINT = { backgroundColor: "rgba(15, 42, 36, 0.08)" };
@@ -37,6 +50,7 @@ export default function SafeImage({ src, alt, preload, fetchPriority, ...props }
       ref={checkComplete}
       preload={preload}
       fetchPriority={fetchPriority ?? (preload ? "high" : undefined)}
+      loader={!failed && isUnsplash(src) ? unsplashLoader : undefined}
       src={failed ? FALLBACK_IMAGE : src}
       alt={alt}
       style={failed || loadedSrc === src ? undefined : LOADING_TINT}
