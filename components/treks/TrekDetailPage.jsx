@@ -83,7 +83,7 @@ export default function TrekDetailPage({ data, emptyNote = null }) {
       <HighlightsSection content={{ id: "trek-highlights", title: { lead: "Trek ", highlight: "highlights", tail: "" }, items: highlights }} />
 
       <ItineraryAccordion
-        content={{ id: "trek-itinerary", title: { lead: "Day by day ", highlight: "itinerary", tail: "" }, note: data.provisional ? PROVISIONAL_NOTE : "", days: itinerary }}
+        content={{ id: "trek-itinerary", title: { lead: "Day by day ", highlight: "itinerary", tail: "" }, note: data.provisional ? PROVISIONAL_NOTE : "", days: itinerary, duration: data.duration, gallery: data.gallery, cover: data.cover }}
       />
 
       <InclusionsSection

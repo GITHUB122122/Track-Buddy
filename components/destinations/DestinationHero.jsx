@@ -20,6 +20,11 @@ const getReducedMotion = () => window.matchMedia(reducedMotionQuery).matches;
 export default function DestinationHero({ slides, heading, label, intervalMs = DEFAULT_INTERVAL_MS }) {
   const count = slides.length;
   const [index, setIndex] = useState(0);
+  // Slide photos are requested for the current and the next slide (and kept once shown), not all at
+  // once on page load, where hidden slides would compete with the first photo.
+  const shown = useRef(new Set());
+  shown.current.add(index);
+  const needsPhoto = (i) => shown.current.has(i) || i === (index + 1) % count;
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, () => false);
@@ -89,14 +94,16 @@ export default function DestinationHero({ slides, heading, label, intervalMs = D
                 active ? "z-10 opacity-100" : "z-0 opacity-0"
               }`}
             >
-              <SafeImage
-                src={slide.image}
-                alt={slide.imageAlt}
-                fill
-                sizes="100vw"
-                preload={i === 0}
-                className={`object-cover transition-transform duration-[6000ms] ease-out ${active ? "scale-100" : "scale-105"}`}
-              />
+              {needsPhoto(i) && (
+                <SafeImage
+                  src={slide.image}
+                  alt={slide.imageAlt}
+                  fill
+                  sizes="100vw"
+                  preload={i === 0}
+                  className={`object-cover transition-transform duration-[6000ms] ease-out ${active ? "scale-100" : "scale-105"}`}
+                />
+              )}
               <div className="absolute inset-0 bg-gradient-to-r from-[#0B1412]/90 via-[#0B1412]/55 to-[#0B1412]/10" />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0B1412]/70 via-transparent to-[#0B1412]/45" />
 

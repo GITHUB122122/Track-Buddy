@@ -38,6 +38,8 @@ export const navLinks = [
   { label: "Treks", dynamic: "treks" },
   // Filled at request time with the published destinations from MongoDB (lib/content/navigation.js).
   { label: "Destinations", dynamic: "destinations" },
+  // Explore Packages (app/packages/page.jsx): all published tour packages with category filters.
+  { label: "Packages", href: "/packages" },
   { label: "About Us", href: "/about" },
   { label: "Contact", href: "/contact" },
   { label: "Blog", href: "/blog" },

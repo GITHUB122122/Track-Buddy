@@ -41,6 +41,8 @@ export default function SitePageEditor({ pageKey, initial, saved }) {
       backHref="/admin/pages"
       backLabel="Back to Pages & Policies"
       publishLabel="Publish changes"
+      // Header & Footer previews the recognitions and affiliations band, including the sample logos.
+      previewType={pageKey === "header-footer" ? "affiliations" : undefined}
       singular="page"
       initial={initial}
       savedStatus={saved ? "Published" : null}

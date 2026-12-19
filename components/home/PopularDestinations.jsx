@@ -20,15 +20,21 @@ export default function PopularDestinations({ destinations = [] }) {
             accent="endless trails."
             text="From the oak forests of Garhwal to the monasteries of Bhutan. Pick a region and we'll match you with the right trail."
           />
-          <Link
-            href="#trips"
-            className="group inline-flex items-center gap-2 self-start text-sm font-semibold text-[#0F2A24] md:self-auto"
-          >
-            <span className="border-b border-[#0F2A24] pb-0.5 transition-colors group-hover:border-[#2F7A55] group-hover:text-[#2F7A55]">
-              See every region
-            </span>
-            <ArrowUpRight className="h-4 w-4 transition-transform group-hover:rotate-45 group-hover:text-[#2F7A55]" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 self-start md:self-auto">
+            <Link href="#trips" className="group inline-flex items-center gap-2 text-sm font-semibold text-[#0F2A24]">
+              <span className="border-b border-[#0F2A24] pb-0.5 transition-colors group-hover:border-[#2F7A55] group-hover:text-[#2F7A55]">
+                See every region
+              </span>
+              <ArrowUpRight className="h-4 w-4 transition-transform group-hover:rotate-45 group-hover:text-[#2F7A55]" />
+            </Link>
+            {/* Explore Packages: all published tour packages with category filters. */}
+            <Link href="/packages" className="group inline-flex items-center gap-2 text-sm font-semibold text-[#0F2A24]">
+              <span className="border-b border-[#0F2A24] pb-0.5 transition-colors group-hover:border-[#2F7A55] group-hover:text-[#2F7A55]">
+                Explore tour packages
+              </span>
+              <ArrowUpRight className="h-4 w-4 transition-transform group-hover:rotate-45 group-hover:text-[#2F7A55]" />
+            </Link>
+          </div>
         </div>
 
         <div className="mt-12 grid auto-rows-[240px] grid-cols-1 gap-4 sm:grid-cols-2 md:auto-rows-[260px] md:grid-cols-4">

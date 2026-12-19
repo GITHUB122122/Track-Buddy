@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { ArrowRight, CalendarDays, ChevronDown, CircleCheck } from "lucide-react";
+import { ArrowRight, CalendarDays, ChevronDown, CircleCheck, Package } from "lucide-react";
 import { formatINR } from "@/utils/formatters";
 import Button from "@/components/ui/Button";
 import { submitEnquiry } from "@/components/contact/submitEnquiry";
@@ -23,12 +23,13 @@ function validate(values) {
 const inputBase =
   "block w-full rounded-xl border bg-[#F7F9F6] px-4 text-[15px] text-[#0F2A24] placeholder:text-[#0F2A24]/40 outline-none transition-[border-color,box-shadow] duration-200 focus:border-[#2F7A55] focus:bg-white focus:ring-4 focus:ring-[#2F7A55]/15";
 
-export default function ContactForm({ content, departure = null, departureClosed = false }) {
+export default function ContactForm({ content, departure = null, departureClosed = false, tourPackage = null }) {
   const uid = useId();
   const formRef = useRef(null);
   const [values, setValues] = useState(EMPTY);
-  // Departure chosen on a trek page or the homepage (admin Departures), sent with the enquiry.
-  const [selected, setSelected] = useState(departure);
+  // Departure chosen on a trek page or the homepage (admin Departures), or the tour package of the
+  // package page the form is on (admin Packages); sent with the enquiry.
+  const [selected, setSelected] = useState(departure ?? (tourPackage ? { ...tourPackage, kind: "package" } : null));
   const [departureNote, setDepartureNote] = useState(
     departureClosed ? "The departure you chose is no longer open for enquiries. You can still send a general enquiry." : ""
   );
@@ -77,17 +78,19 @@ export default function ContactForm({ content, departure = null, departureClosed
     }
     setStatus("submitting");
     const kind = fromPlanner ? "build-my-trip" : "contact";
-    const result = await submitEnquiry(kind === "contact" && selected ? { ...values, departure: selected.id } : values, kind);
+    const choice = selected ? { [selected.kind === "package" ? "package" : "departure"]: selected.id } : {};
+    const result = await submitEnquiry(kind === "contact" ? { ...values, ...choice } : values, kind);
     if (result.ok) {
       setValues(EMPTY);
       setTouched({});
       setFromPlanner(false);
-      setSelected(null);
+      // The package stays selected on its own page, ready for another enquiry.
+      if (selected?.kind !== "package") setSelected(null);
       setDepartureNote("");
-    } else if (result.fieldErrors?.departure) {
-      // Sold out or cancelled since the page loaded: keep the message, drop the departure.
+    } else if (result.fieldErrors?.departure || result.fieldErrors?.package) {
+      // Sold out, cancelled or unpublished since the page loaded: keep the message, drop the selection.
       setSelected(null);
-      setDepartureNote(result.fieldErrors.departure);
+      setDepartureNote(result.fieldErrors.departure || result.fieldErrors.package);
       setStatus(null);
       return;
     } else if (result.fieldErrors) setErrors(result.fieldErrors);
@@ -162,7 +165,24 @@ export default function ContactForm({ content, departure = null, departureClosed
           Fields marked <span className="text-[#2F7A55]">*</span> are required.
         </p>
 
-        {selected && !fromPlanner && (
+        {selected?.kind === "package" && !fromPlanner && (
+          <div className="rounded-xl border border-[#2F7A55]/30 bg-[#2F7A55]/8 p-4">
+            <p className="flex gap-3 text-sm leading-relaxed text-[#0F2A24]">
+              <Package aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[#2F7A55]" />
+              <span>
+                <span className="block font-semibold">Selected package</span>
+                {selected.label}
+                {selected.price > 0 && (
+                  <span className="block text-[13px] text-[#0F2A24]/65">
+                    {selected.priceIndicative ? "Indicative price from " : "From "}
+                    {formatINR(selected.price)} per person
+                  </span>
+                )}
+              </span>
+            </p>
+          </div>
+        )}
+        {selected && selected.kind !== "package" && !fromPlanner && (
           <div className="flex items-start justify-between gap-4 rounded-xl border border-[#2F7A55]/30 bg-[#2F7A55]/8 p-4">
             <p className="flex gap-3 text-sm leading-relaxed text-[#0F2A24]">
               <CalendarDays aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[#2F7A55]" />
