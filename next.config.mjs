@@ -2,8 +2,8 @@
 const nextConfig = {
   images: {
     remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }],
-    // AVIF first (smaller files at the same visual quality), WebP for browsers without AVIF.
-    formats: ["image/avif", "image/webp"],
+    // WebP only: AVIF files are smaller but much slower to encode on a cold image cache.
+    formats: ["image/webp"],
     // Optimized copies are kept as long as the source allows (a year for Unsplash photos), but at least
     // this long. Uploaded images (/api/media/...) allow 5 minutes, so a replaced upload is resized again
     // within minutes, as before. The default minimum (4 hours) would keep a replaced upload stale.
