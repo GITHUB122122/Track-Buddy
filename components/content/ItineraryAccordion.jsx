@@ -1,8 +1,8 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Minus, Plus } from "lucide-react";
-import DestinationHeading from "@/components/destinations/DestinationHeading";
+import { CalendarDays, Minus, Plus } from "lucide-react";
+import { Highlight } from "@/components/destinations/DestinationHeading";
 import RichTextRenderer from "@/components/content/RichTextRenderer";
 import SafeImage from "@/components/destinations/SafeImage";
 
@@ -11,31 +11,60 @@ const isHtml = (text) => /<[a-z][\s\S]*>/i.test(text ?? "");
 
 /**
  * Day by day itinerary as an accordion (several days can be open). Shared by trek and destination pages.
- * content: { id, title, subtitle?, note?, days: [{ _id, title, details (rich text or plain), image?, distance?, altitude? }] }
+ * Two columns on large screens (heading, duration, note and photo on the left; days on the right), stacked on mobile.
+ * content: { id, title, subtitle?, note?, duration?, image?: { url, alt }, days: [{ _id, title, details (rich text or plain), image?, distance?, altitude? }] }
  */
 export default function ItineraryAccordion({ content }) {
   const days = (content.days ?? []).filter((d) => filled(d?.title) || filled(d?.details));
   const baseId = useId();
   const [open, setOpen] = useState(() => new Set([0]));
+  // Days opened at least once: their photos are requested then, not for every collapsed day on page load.
+  const [opened, setOpened] = useState(() => new Set([0]));
   if (!days.length) return null;
   const headingId = `${content.id ?? "itinerary"}-heading`;
-  const toggle = (i) =>
+  // Side photo: an explicit image, else the last gallery photo that is not the cover, else the cover.
+  const photo =
+    (content.image?.url && content.image) ||
+    [...(content.gallery ?? [])].reverse().find((g) => g?.url && g.url !== content.cover?.url) ||
+    (content.cover?.url ? content.cover : null);
+  const toggle = (i) => {
+    setOpened((current) => (current.has(i) ? current : new Set(current).add(i)));
     setOpen((current) => {
       const next = new Set(current);
       if (next.has(i)) next.delete(i);
       else next.add(i);
       return next;
     });
+  };
 
   return (
     <section aria-labelledby={headingId} className="py-10 lg:py-12">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <DestinationHeading id={headingId} title={content.title} subtitle={content.subtitle} />
-        {filled(content.note) && (
-          <p className="mx-auto mt-4 w-fit rounded-full bg-[#F2B441]/20 px-4 py-1.5 text-center text-xs font-semibold text-[#0F2A24]">{content.note}</p>
-        )}
+      <div className="mx-auto grid max-w-7xl gap-6 px-5 sm:px-8 lg:grid-cols-[35fr_65fr] lg:gap-10">
+        {/* Left column: heading, duration, provisional notice and a photo; stays in view while days are read. */}
+        <div className="lg:sticky lg:top-24 lg:self-start">
+          <h2 id={headingId} className="font-display text-4xl leading-[1.05] font-bold tracking-tight text-balance text-[#0F2A24] sm:text-5xl">
+            {content.title.lead}
+            {content.title.highlight && <Highlight>{content.title.highlight}</Highlight>}
+            {content.title.tail}
+          </h2>
+          {filled(content.subtitle) && <p className="mt-4 text-base leading-relaxed text-[#0F2A24]/65">{content.subtitle}</p>}
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#0F2A24]/10 bg-white px-4 py-1.5 text-sm font-semibold text-[#0F2A24]">
+              <CalendarDays aria-hidden="true" className="h-4 w-4 text-[#2F7A55]" />
+              {filled(content.duration) ? content.duration : `${days.length} day plan`}
+            </span>
+            {filled(content.note) && (
+              <span className="rounded-full bg-[#F2B441]/20 px-4 py-1.5 text-xs font-semibold text-[#0F2A24]">{content.note}</span>
+            )}
+          </div>
+          {photo && (
+            <div className="relative mt-5 aspect-[16/9] overflow-hidden rounded-2xl bg-[#0F2A24]/10 lg:aspect-[4/5]">
+              <SafeImage src={photo.url} alt={photo.alt || "Trip photo"} fill sizes="(min-width: 1024px) 420px, 100vw" className="object-cover" />
+            </div>
+          )}
+        </div>
 
-        <ol className="mx-auto mt-6 max-w-3xl space-y-3">
+        <ol className="space-y-3">
           {days.map((day, i) => {
             const isOpen = open.has(i);
             const buttonId = `${baseId}-d${i}`;
@@ -91,7 +120,9 @@ export default function ItineraryAccordion({ content }) {
                     <div className="space-y-4 px-4 pb-5 sm:px-5 sm:pl-[4.75rem]">
                       {day.image?.url && (
                         <div className="relative aspect-[16/9] overflow-hidden rounded-xl bg-[#0F2A24]/10">
-                          <SafeImage src={day.image.url} alt={day.image.alt || day.title || `Day ${i + 1}`} fill sizes="(min-width: 768px) 640px, 100vw" className="object-cover" />
+                          {opened.has(i) && (
+                            <SafeImage src={day.image.url} alt={day.image.alt || day.title || `Day ${i + 1}`} fill sizes="(min-width: 768px) 640px, 100vw" className="object-cover" />
+                          )}
                         </div>
                       )}
                       {filled(day.details) &&

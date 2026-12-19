@@ -13,7 +13,7 @@ export const PERMISSIONS = {
   owner: { read: ["*"], write: ["*"], delete: ["*"], settings: true },
   editor: {
     read: ["*"],
-    write: ["treks", "trekRegions", "destinations", "blogs", "reviews", "team", "media"],
+    write: ["treks", "trekRegions", "destinations", "packages", "blogs", "reviews", "team", "media"],
     delete: ["blogs", "media"],
     settings: false,
   },

@@ -2,7 +2,7 @@
 // routes and preview template. ContentListPage, ContentEditorPage and the dashboard read this,
 // so a new content type only needs an entry here, a schema and its three small route files.
 
-import { blogEditor, departureEditor, destinationEditor, trekEditor, trekRegionEditor } from "@/app/admin/_data/editorSchemas";
+import { blogEditor, departureEditor, destinationEditor, packageEditor, trekEditor, trekRegionEditor } from "@/app/admin/_data/editorSchemas";
 import { formatCurrency } from "@/app/admin/_components/format";
 import { mergeCategories } from "@/lib/content/trekCategories";
 import { DESTINATION_CATEGORIES, destinationCategory } from "@/lib/content/navigation";
@@ -16,6 +16,18 @@ function withTrekOptions(schema, data) {
   return {
     ...schema,
     sections: schema.sections.map((s) => ({ ...s, fields: s.fields.map((f) => (f.name === "trek" ? { ...f, options } : f)) })),
+  };
+}
+
+/** Package Destination dropdown: every saved destination, drafts marked, so packages can be prepared early. */
+function withDestinationOptions(schema, data) {
+  const options = (data?.destinations ?? [])
+    .filter((d) => d.slug)
+    .map((d) => ({ value: d.slug, label: d.status === "Published" ? d.name || d.slug : `${d.name || d.slug} (draft)` }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+  return {
+    ...schema,
+    sections: schema.sections.map((s) => ({ ...s, fields: s.fields.map((f) => (f.name === "destination" ? { ...f, options } : f)) })),
   };
 }
 
@@ -140,6 +152,32 @@ export const contentTypes = {
       { key: "navCategory", label: "Category", hideBelow: "md", render: (item) => destinationCategory(item.navCategory) },
       { key: "heroPrice", label: "Price", hideBelow: "lg", render: (item) => priceLabel(item.heroPrice, item.priceIndicative) },
       { key: "location", label: "Location", hideBelow: "lg" },
+    ],
+  },
+  packages: {
+    collection: "packages",
+    singular: "package",
+    title: "Packages",
+    description: "Tour packages of each destination, listed on the destination page with their own page and enquiry form.",
+    basePath: "/admin/packages",
+    schema: packageEditor,
+    prepareSchema: withDestinationOptions,
+    previewType: "package",
+    // The preview shows the destination name and the destination's other published packages.
+    previewContext: (data) => ({ destinations: data?.destinations ?? [], packages: data?.packages ?? [] }),
+    titleKey: "name",
+    imageKey: "cover",
+    descriptionKey: "summary",
+    categoryKey: "destination",
+    categoryLabel: "Destination",
+    searchKeys: ["name", "destination", "summary", "duration"],
+    filters: [
+      { key: "destination", label: "All destinations", options: [], includeUsed: true },
+      { key: "status", label: "All statuses", options: ["Published", "Draft"] },
+    ],
+    extraColumns: [
+      { key: "duration", label: "Duration", hideBelow: "lg" },
+      { key: "price", label: "Price", hideBelow: "md", render: (item) => priceLabel(item.price, item.priceIndicative) },
     ],
   },
   blogs: {

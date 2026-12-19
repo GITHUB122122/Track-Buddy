@@ -47,6 +47,13 @@ function tileClass(i, n) {
   return `${mobile} ${large}`;
 }
 
+/** Rendered width of a tile from its spans: two columns below lg, four from lg (max-w-7xl, 1280px). */
+function tileSizes(cls) {
+  const mobile = /(^|\s)col-span-2/.test(cls) ? 100 : 50;
+  const large = Number(cls.match(/lg:col-span-(\d)/)?.[1] ?? 1) * 25;
+  return `(min-width: 1280px) ${Math.round(12.8 * large)}px, (min-width: 1024px) ${large}vw, ${mobile}vw`;
+}
+
 /**
  * Photo gallery: a large lead photo with smaller tiles, sized for any number of photos.
  * Repeated photos, and those in `exclude` (the page's hero photo), are shown once at most.
@@ -67,7 +74,7 @@ export function GallerySection({ content }) {
                 src={image.url}
                 alt={image.alt || `${name} photo ${i + 1}`}
                 fill
-                sizes="(min-width: 1024px) 50vw, 100vw"
+                sizes={tileSizes(tileClass(i, images.length))}
                 className="object-cover transition-transform duration-500 ease-out hover:scale-105"
               />
             </li>

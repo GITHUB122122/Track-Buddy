@@ -13,6 +13,7 @@ import { destinationIcons } from "@/components/destinations/icons";
 import { blogCategories } from "@/data/blog";
 import { DEFAULT_TREK_CATEGORIES } from "@/lib/content/trekCategories";
 import { DESTINATION_CATEGORIES } from "@/lib/content/navigation";
+import { PACKAGE_CATEGORIES } from "@/lib/content/packageView";
 
 // Suggested regions for the trek editor; regions already used by saved treks are added in the admin.
 export const trekRegionSuggestions = ["Uttarakhand", "Himachal Pradesh", "Kashmir", "Ladakh", "Sikkim"];
@@ -368,6 +369,69 @@ export const destinationEditor = {
 // Mirrors the public article template (components/blog/BlogDetailPage.jsx): the hero uses the
 // featured image, category, title (with optional highlighted part), date and reading time; the body
 // is the rich text content.
+// Tour packages of a destination (admin Packages). The Destination dropdown lists saved destinations
+// (filled in contentTypes.jsx); the page address is /destinations/<destination>/packages/<slug>.
+export const packageEditor = {
+  description: "A tour package listed on its destination page, with its own page and enquiry form.",
+  titleField: "name",
+  sections: [
+    {
+      id: "media",
+      title: "Photographs",
+      description: "The cover is used on the package card and as the page hero.",
+      fields: [
+        { type: "image", name: "cover", label: "Cover image", required: true, size: "lg", help: "Landscape photos work best." },
+        { type: "gallery", name: "gallery", label: "Gallery images", help: "Drag to reorder. The order here is the order on the page." },
+      ],
+    },
+    {
+      id: "details",
+      title: "Package details",
+      fields: [
+        { type: "text", name: "name", label: "Package name", required: true, placeholder: "e.g. Bali Highlights Escape" },
+        { type: "slug", name: "slug", label: "URL slug", source: "name", prefix: "/packages/", required: true },
+        { type: "select", name: "destination", label: "Destination", required: true, options: [], half: true, help: "The destination page that lists this package." },
+        { type: "text", name: "duration", label: "Duration", placeholder: "e.g. 5 days, 4 nights", required: true, half: true },
+        { type: "text", name: "route", label: "Stays", placeholder: "e.g. 2 nights Ubud, 2 nights Seminyak", help: "Optional. Where each night is spent." },
+        { type: "number", name: "price", label: "Price per person (₹)", half: true, help: "Leave empty to show Price on request on the website." },
+        { type: "number", name: "originalPrice", label: "Original price (₹)", half: true, help: "Optional. Only for a confirmed offer; shows the saving." },
+        { type: "switch", name: "priceIndicative", label: "Indicative price", switchLabel: "Show as an indicative price until the client confirms it", help: "Turn off once the price is confirmed.", half: true },
+        { type: "number", name: "order", label: "Listing order", half: true, help: "Optional. Lower numbers are listed first; others follow by price." },
+        {
+          type: "checklist",
+          name: "categories",
+          label: "Travel categories",
+          options: PACKAGE_CATEGORIES.map((c) => ({ value: c.id, label: c.label })),
+          help: "Tick every category that suits this package. Each one is a tab on the Explore Packages page.",
+        },
+      ],
+    },
+    {
+      id: "overview",
+      title: "Overview",
+      fields: [
+        { type: "textarea", name: "summary", label: "Short description", required: true, help: "One or two sentences shown on the card and under the package name." },
+        { type: "richtext", name: "introduction", label: "Detailed introduction", toolbar: "basic" },
+        highlightsRepeater("Package highlights"),
+      ],
+    },
+    {
+      id: "essentials",
+      title: "Stay, meals and transport",
+      description: "Shown as three cards near the top of the package page. Leave a field empty to hide its card.",
+      fields: [
+        { type: "textarea", name: "accommodation", label: "Accommodation", rows: 2, placeholder: "e.g. 4 nights in 4 star hotels on twin sharing" },
+        { type: "textarea", name: "meals", label: "Meals", rows: 2, placeholder: "e.g. Daily breakfast" },
+        { type: "textarea", name: "transport", label: "Transport", rows: 2, placeholder: "e.g. Private air conditioned car for transfers and sightseeing" },
+      ],
+    },
+    itinerarySection,
+    inclusionsSection,
+    { id: "faqs", title: "FAQs", fields: [faqRepeater] },
+    seoSection("Bali Highlights Escape, 5 Days | Tripophile"),
+  ],
+};
+
 export const blogEditor = {
   description: "Write and format an article. Use Preview to see it in the website's blog template.",
   titleField: "title",
