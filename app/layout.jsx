@@ -4,7 +4,7 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import SiteChrome from "@/components/layout/SiteChrome";
 import Affiliations from "@/components/layout/Affiliations";
-import { devAffiliations, liveAffiliations } from "@/lib/content/sitePages";
+import { siteAffiliations } from "@/lib/content/sitePages";
 import { getDestinationNav, getPublicSettings, getSitePage, getTrekNav } from "@/lib/content/public";
 import { siteUrl } from "@/lib/siteUrl";
 
@@ -46,9 +46,9 @@ export default async function RootLayout({ children }) {
   const [trekNav, destinationNav, chrome] = await Promise.all([getTrekNav().catch(() => null), getDestinationNav().catch(() => null), getSitePage("header-footer")]);
   // Menu labels, footer text and link groups from the admin Header & Footer page.
   const { navLinks, footerLinks, footerText, copyright, credit, affiliations } = chrome.content;
-  // Recognitions and affiliations: only visible, verified entries with an uploaded logo appear here.
-  // In local development (next dev) the visible sample placeholders are added, labelled as such.
-  const liveLogos = process.env.NODE_ENV === "development" ? devAffiliations(affiliations?.logos) : liveAffiliations(affiliations?.logos);
+  // Recognitions and affiliations: visible, verified entries with an uploaded logo; while there are none,
+  // the visible sample logos, labelled as samples for review.
+  const liveLogos = siteAffiliations(affiliations?.logos);
   return (
     <html lang="en" className={`${fraunces.variable} ${manrope.variable}`}>
       <body className="font-sans">
