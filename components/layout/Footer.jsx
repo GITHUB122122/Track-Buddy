@@ -30,7 +30,7 @@ export default function Footer({
       <div className="relative mx-auto max-w-7xl px-5 pt-20 pb-10 sm:px-8 lg:pt-28">
         <div className="grid gap-14 md:grid-cols-2 md:gap-10 lg:grid-cols-[1.3fr_2fr] lg:gap-14">
           <div>
-            <Logo />
+            <Logo size="footer" />
             {text && <p className="mt-6 max-w-sm leading-relaxed text-white/60">{text}</p>}
             <ul className="mt-8 space-y-3 text-sm text-white/70">
               <li className="flex items-start gap-3">

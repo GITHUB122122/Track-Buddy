@@ -4,23 +4,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import AdminIcon from "@/app/admin/_components/AdminIcon";
+import { LogoMark, Wordmark } from "@/components/ui/Logo";
 import { adminNav } from "@/app/admin/_data/navigation";
 
 function BrandMark({ collapsed }) {
   return (
     <Link href="/admin" className="flex items-center gap-2.5" aria-label="Tripophile admin dashboard">
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#F2B441]">
-        <svg viewBox="0 0 32 32" className="h-5 w-5" aria-hidden="true">
-          <path d="M3 25 L13 9 L18 17 L21 13 L29 25 Z" fill="#0F2A24" />
-          <path d="M13 9 L15.5 13 L13.8 12.4 L12 14 L10.9 12.4 Z" fill="#F7F9F6" />
-        </svg>
-      </span>
+      <LogoMark size="small" />
       {!collapsed && (
         <span className="leading-tight">
-          <span className="block font-display text-lg font-semibold text-white">
-            Trip<em className="font-normal italic text-[#F2B441]">ophile</em>
-          </span>
-          <span className="block text-[10px] font-semibold tracking-[0.2em] text-white/45 uppercase">Admin</span>
+          <Wordmark className="block text-lg" />
+          <span className="mt-1 block text-[10px] font-semibold tracking-[0.2em] text-white/45 uppercase">Admin</span>
         </span>
       )}
     </Link>

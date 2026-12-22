@@ -65,7 +65,7 @@ export default function Header({ contact = defaultContact, trekNav = null, desti
           <Logo compact />
 
           <nav aria-label="Main" className="hidden lg:block">
-            <ul className="flex items-center gap-3 xl:gap-5">
+            <ul className="flex items-center gap-3 xl:gap-4">
               {links.map((item) =>
                 item.columns ? (
                   <li key={item.label}>
@@ -75,7 +75,7 @@ export default function Header({ contact = defaultContact, trekNav = null, desti
                   <li key={item.label}>
                     <Link
                       href={item.href}
-                      className="relative block rounded-[6px] px-3 py-2 text-[14.5px] font-medium text-white/90 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-[#F2B441] after:absolute after:bottom-1 after:left-3 after:right-3 after:h-px after:origin-left after:scale-x-0 after:bg-[#F2B441] after:transition-transform after:duration-300 hover:after:scale-x-100"
+                      className="relative block whitespace-nowrap rounded-[6px] px-3 py-2 text-[14.5px] font-medium text-white/90 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-[#F2B441] after:absolute after:bottom-1 after:left-3 after:right-3 after:h-px after:origin-left after:scale-x-0 after:bg-[#F2B441] after:transition-transform after:duration-300 hover:after:scale-x-100"
                     >
                       {item.label}
                     </Link>

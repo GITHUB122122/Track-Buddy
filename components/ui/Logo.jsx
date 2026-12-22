@@ -1,26 +1,65 @@
+import Image from "next/image";
 import Link from "next/link";
 
-// compact: the slimmer mark used by the redesigned header (6px corners). The footer keeps the original.
-export default function Logo({ light = true, compact = false, onClick }) {
+// The official Tripophile logo (public/images/brand/tripophile-logo.jpg, 1080 x 1080, white on black).
+// It is only ever scaled (never stretched or cropped) and shown in a circle. The faint ring keeps
+// the black disc visible on dark green backgrounds.
+const MARK_SIZES = {
+  // Website: 40px on phones, 48px from tablet up.
+  default: "h-10 w-10 md:h-12 md:w-12",
+  // Footer: 60px on phones, 80px from tablet up.
+  footer: "h-[60px] w-[60px] md:h-20 md:w-20",
+  // Admin sidebar and sign in.
+  small: "h-10 w-10",
+};
+const SOURCES = { default: "(min-width: 768px) 48px, 40px", footer: "(min-width: 768px) 80px, 60px", small: "40px" };
+// Wordmark size and logo-to-wordmark gap for each <Logo> size.
+const LOCKUP = {
+  default: { gap: "gap-2.5", text: "text-xl md:text-[22px]" },
+  footer: { gap: "gap-3 md:gap-4", text: "text-[28px] md:text-[36px]" },
+};
+
+/** Logo image only (no link). */
+export function LogoMark({ size = "default", priority = false, className = "" }) {
   return (
-    <Link href="/" onClick={onClick} className="group inline-flex items-center gap-2.5" aria-label="Tripophile home">
-      <span
-        className={`grid place-items-center bg-[#F2B441] transition-transform duration-500 group-hover:rotate-[8deg] ${
-          compact ? "h-9 w-9 rounded-[6px]" : "h-10 w-10 rounded-xl"
-        }`}
-      >
-        <svg viewBox="0 0 32 32" className={compact ? "h-[22px] w-[22px]" : "h-6 w-6"} aria-hidden="true">
-          <path d="M3 25 L13 9 L18 17 L21 13 L29 25 Z" fill="#0F2A24" />
-          <path d="M13 9 L15.5 13 L13.8 12.4 L12 14 L10.9 12.4 Z" fill="#F7F9F6" />
-        </svg>
-      </span>
-      <span
-        className={`font-display font-semibold tracking-tight ${compact ? "text-[22px]" : "text-2xl"} ${
-          light ? "text-white" : "text-[#0F2A24]"
-        }`}
-      >
-        Trip<em className={`italic text-[#F2B441] ${compact ? "font-medium" : "font-normal"}`}>ophile</em>
-      </span>
+    <Image
+      src="/images/brand/tripophile-logo.jpg"
+      alt=""
+      width={1080}
+      height={1080}
+      sizes={SOURCES[size]}
+      priority={priority}
+      className={`${MARK_SIZES[size]} shrink-0 rounded-full ring-1 ring-white/20 ${className}`}
+    />
+  );
+}
+
+/**
+ * "Trip" + "ophile" wordmark in the site display font.
+ * tone "light" (default) is for dark backgrounds: white "Trip". tone "dark" is for light
+ * backgrounds: forest green "Trip". "ophile" stays brand yellow in both.
+ */
+export function Wordmark({ tone = "light", className = "text-xl md:text-[22px]" }) {
+  return (
+    <span
+      className={`font-display font-semibold leading-none tracking-tight ${
+        tone === "dark" ? "text-[#0F2A24]" : "text-white"
+      } ${className}`}
+    >
+      Trip<em className="font-medium italic text-[#F2B441]">ophile</em>
+    </span>
+  );
+}
+
+// Shared site logo: circular mark + wordmark, linked home. compact (the header) loads the image eagerly
+// and drops the wordmark from 1024px to 1279px, where the full desktop menu leaves no room for it.
+// size "footer" is the larger footer lockup; every other instance uses "default".
+export default function Logo({ compact = false, size = "default", tone = "light", onClick }) {
+  const lockup = LOCKUP[size] ?? LOCKUP.default;
+  return (
+    <Link href="/" onClick={onClick} className={`group inline-flex shrink-0 items-center ${lockup.gap}`} aria-label="Tripophile home">
+      <LogoMark size={LOCKUP[size] ? size : "default"} priority={compact} className="transition-transform duration-500 group-hover:rotate-[8deg]" />
+      <Wordmark tone={tone} className={`${lockup.text} ${compact ? "lg:max-xl:hidden" : ""}`} />
     </Link>
   );
 }
