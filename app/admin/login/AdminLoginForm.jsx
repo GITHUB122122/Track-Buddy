@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Eye, EyeOff, Loader2, LockKeyhole } from "lucide-react";
+import { LogoMark, Wordmark } from "@/components/ui/Logo";
 
 const inputClass =
   "h-11 w-full rounded-lg border border-[#0F2A24]/15 bg-white px-3.5 text-sm text-[#0F2A24] outline-none transition-colors placeholder:text-[#0F2A24]/35 focus:border-[#2F7A55] focus:ring-2 focus:ring-[#2F7A55]/20 aria-[invalid=true]:border-red-500";
@@ -160,17 +161,10 @@ export default function AdminLoginForm({ next, notice }) {
 function Brand({ dark = false }) {
   return (
     <span className="relative flex items-center gap-2.5">
-      <span className="grid h-9 w-9 place-items-center rounded-lg bg-[#F2B441]">
-        <svg viewBox="0 0 32 32" className="h-5 w-5" aria-hidden="true">
-          <path d="M3 25 L13 9 L18 17 L21 13 L29 25 Z" fill="#0F2A24" />
-          <path d="M13 9 L15.5 13 L13.8 12.4 L12 14 L10.9 12.4 Z" fill="#F7F9F6" />
-        </svg>
-      </span>
+      <LogoMark size="small" className={dark ? "ring-[#0F2A24]/15" : ""} />
       <span className="leading-tight">
-        <span className={`block font-display text-lg font-semibold ${dark ? "text-[#0F2A24]" : "text-white"}`}>
-          Trip<em className="font-normal italic text-[#F2B441]">ophile</em>
-        </span>
-        <span className={`block text-[10px] font-semibold tracking-[0.2em] uppercase ${dark ? "text-[#0F2A24]/45" : "text-white/45"}`}>Admin</span>
+        <Wordmark tone={dark ? "dark" : "light"} className="block text-lg" />
+        <span className={`mt-1 block text-[10px] font-semibold tracking-[0.2em] uppercase ${dark ? "text-[#0F2A24]/45" : "text-white/45"}`}>Admin</span>
       </span>
     </span>
   );
