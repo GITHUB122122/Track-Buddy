@@ -17,7 +17,8 @@ const subscribeReducedMotion = (callback) => {
 };
 const getReducedMotion = () => window.matchMedia(reducedMotionQuery).matches;
 
-export default function DestinationHero({ slides, heading, label, intervalMs = DEFAULT_INTERVAL_MS }) {
+// ctaHref: where the slide buttons lead (the page's enquiry form on destination pages).
+export default function DestinationHero({ slides, heading, label, intervalMs = DEFAULT_INTERVAL_MS, ctaHref = null }) {
   const count = slides.length;
   const [index, setIndex] = useState(0);
   // Slide photos are requested for the current and the next slide (and kept once shown), not all at
@@ -137,7 +138,7 @@ export default function DestinationHero({ slides, heading, label, intervalMs = D
                       {formatINR(slide.originalPrice)}
                     </s>
                   </p>
-                  <Button type="button" size="md" className="mt-7">
+                  <Button {...(ctaHref ? { href: ctaHref } : { type: "button" })} size="md" className="mt-7">
                     {slide.cta}
                     <ArrowRight aria-hidden="true" className="h-4 w-4" />
                   </Button>

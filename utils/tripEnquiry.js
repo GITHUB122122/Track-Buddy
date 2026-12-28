@@ -28,3 +28,11 @@ export function takeTripEnquiry() {
     return null;
   }
 }
+
+// "Enquire" on a trek page departure card selects that departure in the form on the same page
+// (ContactForm listens for this event) instead of opening the Contact page.
+export const DEPARTURE_SELECT_EVENT = "tripophile:select-departure";
+
+export function selectDeparture(departure) {
+  window.dispatchEvent(new CustomEvent(DEPARTURE_SELECT_EVENT, { detail: departure }));
+}

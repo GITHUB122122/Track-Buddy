@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CalendarDays, Clock } from "lucide-react";
 import Button from "@/components/ui/Button";
 import SafeImage from "@/components/destinations/SafeImage";
@@ -6,7 +7,8 @@ import { formatDuration, formatINR, getDiscount, hasPrice } from "@/utils/format
 /**
  * Trek package card in the same dark green style as the destination package cards.
  * `categoryLabel` is the display name of the trek's first category.
- * Until trek detail pages exist (`trek.detailHref` is null) View Details is shown as unavailable.
+ * The whole card opens the trek page (`trek.detailHref`); a trek without detail content has no page
+ * yet, so its card is not a link and View Details is shown as unavailable.
  */
 export default function TrekCard({ trek, categoryLabel }) {
   const discount = getDiscount(trek.price, trek.originalPrice);
@@ -14,7 +16,7 @@ export default function TrekCard({ trek, categoryLabel }) {
   return (
     <article
       data-placeholder={trek.isPlaceholder ? "true" : undefined}
-      className="group flex h-full flex-col overflow-hidden rounded-2xl bg-[#0F2A24] shadow-[0_10px_28px_-18px_rgba(15,42,36,0.55)] transition-[transform,box-shadow] duration-[250ms] ease-out hover:-translate-y-1 hover:shadow-[0_22px_40px_-20px_rgba(15,42,36,0.65)]"
+      className="group relative flex h-full flex-col overflow-hidden rounded-2xl bg-[#0F2A24] shadow-[0_10px_28px_-18px_rgba(15,42,36,0.55)] transition-[transform,box-shadow] duration-[250ms] ease-out hover:-translate-y-1 hover:shadow-[0_22px_40px_-20px_rgba(15,42,36,0.65)]"
     >
       <div className="relative aspect-[4/3] shrink-0 overflow-hidden">
         <SafeImage
@@ -68,7 +70,7 @@ export default function TrekCard({ trek, categoryLabel }) {
 
           <div className="mt-4">
             {trek.detailHref ? (
-              <Button href={trek.detailHref} size="sm" className="w-full">
+              <Button href={trek.detailHref} size="sm" className="z-20 w-full" aria-label={`View Details: ${trek.title}`}>
                 View Details
               </Button>
             ) : (
@@ -84,6 +86,10 @@ export default function TrekCard({ trek, categoryLabel }) {
           </div>
         </div>
       </div>
+
+      {/* Click target for the rest of the card. View Details sits above it and is the one link for
+          keyboard and screen reader users, so each card is a single tab stop. */}
+      {trek.detailHref && <Link href={trek.detailHref} aria-hidden="true" tabIndex={-1} className="absolute inset-0 z-10 cursor-pointer rounded-2xl" />}
     </article>
   );
 }

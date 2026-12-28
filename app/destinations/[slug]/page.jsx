@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import DestinationPage from "@/components/destinations/DestinationPage";
-import { getDestinationPage } from "@/lib/content/public";
+import { getDestinationPage, getSitePage } from "@/lib/content/public";
 import { seoMetadata } from "@/lib/content/seo";
 
 // Every published destination in MongoDB has a page here; drafts and unknown slugs are a 404.
@@ -19,5 +19,7 @@ export default async function DestinationRoute({ params }) {
   const { slug } = await params;
   const destination = await getDestinationPage(slug);
   if (!destination) notFound();
-  return <DestinationPage destination={destination} />;
+  // The enquiry form uses the Contact page form content (admin Pages & Policies).
+  const { enquiryForm } = (await getSitePage("contact")).content;
+  return <DestinationPage destination={destination} enquiryForm={enquiryForm} />;
 }

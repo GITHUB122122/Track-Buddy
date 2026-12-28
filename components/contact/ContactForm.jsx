@@ -1,11 +1,20 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { ArrowRight, CalendarDays, ChevronDown, CircleCheck, Package } from "lucide-react";
+import { ArrowRight, CalendarDays, ChevronDown, CircleCheck, MapPinned, Mountain, Package } from "lucide-react";
 import { formatINR } from "@/utils/formatters";
 import Button from "@/components/ui/Button";
 import { submitEnquiry } from "@/components/contact/submitEnquiry";
-import { TRIP_ENQUIRY_EVENT, takeTripEnquiry } from "@/utils/tripEnquiry";
+import { DEPARTURE_SELECT_EVENT, TRIP_ENQUIRY_EVENT, takeTripEnquiry } from "@/utils/tripEnquiry";
+
+// The trip of the detail page the form is on (TripEnquiry): the field the API validates it under,
+// with the label and icon shown above the form. Departures (admin Departures) are separate.
+const TRIPS = {
+  package: { field: "package", title: "Selected package", Icon: Package },
+  trek: { field: "trek", title: "Selected trek", Icon: Mountain },
+  destination: { field: "destinationSlug", title: "Selected destination", Icon: MapPinned },
+};
+const TRIP_ERRORS = ["departure", ...Object.values(TRIPS).map((t) => t.field)];
 
 const EMPTY = { name: "", email: "", phone: "", interest: "", destination: "", message: "" };
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -23,13 +32,15 @@ function validate(values) {
 const inputBase =
   "block w-full rounded-xl border bg-[#F7F9F6] px-4 text-[15px] text-[#0F2A24] placeholder:text-[#0F2A24]/40 outline-none transition-[border-color,box-shadow] duration-200 focus:border-[#2F7A55] focus:bg-white focus:ring-4 focus:ring-[#2F7A55]/15";
 
-export default function ContactForm({ content, departure = null, departureClosed = false, tourPackage = null }) {
+export default function ContactForm({ content, departure = null, departureClosed = false, trip = null }) {
   const uid = useId();
   const formRef = useRef(null);
   const [values, setValues] = useState(EMPTY);
-  // Departure chosen on a trek page or the homepage (admin Departures), or the tour package of the
-  // package page the form is on (admin Packages); sent with the enquiry.
-  const [selected, setSelected] = useState(departure ?? (tourPackage ? { ...tourPackage, kind: "package" } : null));
+  // trip: { kind: "package" | "trek" | "destination", id, label, duration, price, priceIndicative } of
+  // the detail page the form is on; it stays selected. A departure (admin Departures), passed in or
+  // chosen on the trek page, replaces it until removed. Both are sent with the enquiry.
+  const pageTrip = trip && TRIPS[trip.kind] && trip.id ? trip : null;
+  const [selected, setSelected] = useState(departure ?? pageTrip);
   const [departureNote, setDepartureNote] = useState(
     departureClosed ? "The departure you chose is no longer open for enquiries. You can still send a general enquiry." : ""
   );
@@ -51,6 +62,17 @@ export default function ContactForm({ content, departure = null, departureClosed
     prefill();
     window.addEventListener(TRIP_ENQUIRY_EVENT, prefill);
     return () => window.removeEventListener(TRIP_ENQUIRY_EVENT, prefill);
+  }, []);
+
+  // "Enquire" on a departure card of this trek page.
+  useEffect(() => {
+    const choose = (e) => {
+      if (!e.detail?.id) return;
+      setSelected({ ...e.detail, kind: "departure" });
+      setDepartureNote("");
+    };
+    window.addEventListener(DEPARTURE_SELECT_EVENT, choose);
+    return () => window.removeEventListener(DEPARTURE_SELECT_EVENT, choose);
   }, []);
 
   const update = (name) => (e) => {
@@ -78,19 +100,20 @@ export default function ContactForm({ content, departure = null, departureClosed
     }
     setStatus("submitting");
     const kind = fromPlanner ? "build-my-trip" : "contact";
-    const choice = selected ? { [selected.kind === "package" ? "package" : "departure"]: selected.id } : {};
+    const choice = selected ? { [TRIPS[selected.kind]?.field ?? "departure"]: selected.id } : {};
     const result = await submitEnquiry(kind === "contact" ? { ...values, ...choice } : values, kind);
     if (result.ok) {
       setValues(EMPTY);
       setTouched({});
       setFromPlanner(false);
-      // The package stays selected on its own page, ready for another enquiry.
-      if (selected?.kind !== "package") setSelected(null);
+      // The page's own trip stays selected, ready for another enquiry.
+      setSelected(pageTrip);
       setDepartureNote("");
-    } else if (result.fieldErrors?.departure || result.fieldErrors?.package) {
-      // Sold out, cancelled or unpublished since the page loaded: keep the message, drop the selection.
-      setSelected(null);
-      setDepartureNote(result.fieldErrors.departure || result.fieldErrors.package);
+    } else if (TRIP_ERRORS.some((field) => result.fieldErrors?.[field])) {
+      // Sold out, cancelled or unpublished since the page loaded: keep the message, drop the selection
+      // (a departure falls back to the page's trip).
+      setSelected(selected?.kind === "departure" && result.fieldErrors.departure ? pageTrip : null);
+      setDepartureNote(TRIP_ERRORS.map((field) => result.fieldErrors[field]).find(Boolean));
       setStatus(null);
       return;
     } else if (result.fieldErrors) setErrors(result.fieldErrors);
@@ -165,13 +188,17 @@ export default function ContactForm({ content, departure = null, departureClosed
           Fields marked <span className="text-[#2F7A55]">*</span> are required.
         </p>
 
-        {selected?.kind === "package" && !fromPlanner && (
+        {selected && TRIPS[selected.kind] && !fromPlanner && (
           <div className="rounded-xl border border-[#2F7A55]/30 bg-[#2F7A55]/8 p-4">
             <p className="flex gap-3 text-sm leading-relaxed text-[#0F2A24]">
-              <Package aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[#2F7A55]" />
+              {(() => {
+                const { Icon } = TRIPS[selected.kind];
+                return <Icon aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[#2F7A55]" />;
+              })()}
               <span>
-                <span className="block font-semibold">Selected package</span>
+                <span className="block font-semibold">{TRIPS[selected.kind].title}</span>
                 {selected.label}
+                {selected.duration && <span className="block text-[13px] text-[#0F2A24]/65">{selected.duration}</span>}
                 {selected.price > 0 && (
                   <span className="block text-[13px] text-[#0F2A24]/65">
                     {selected.priceIndicative ? "Indicative price from " : "From "}
@@ -182,7 +209,7 @@ export default function ContactForm({ content, departure = null, departureClosed
             </p>
           </div>
         )}
-        {selected && selected.kind !== "package" && !fromPlanner && (
+        {selected && !TRIPS[selected.kind] && !fromPlanner && (
           <div className="flex items-start justify-between gap-4 rounded-xl border border-[#2F7A55]/30 bg-[#2F7A55]/8 p-4">
             <p className="flex gap-3 text-sm leading-relaxed text-[#0F2A24]">
               <CalendarDays aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-[#2F7A55]" />
@@ -194,12 +221,12 @@ export default function ContactForm({ content, departure = null, departureClosed
                 </span>
               </span>
             </p>
-            <button type="button" onClick={() => setSelected(null)} className="shrink-0 text-sm font-semibold text-[#2F7A55] underline-offset-4 hover:underline">
+            <button type="button" onClick={() => setSelected(pageTrip)} className="shrink-0 text-sm font-semibold text-[#2F7A55] underline-offset-4 hover:underline">
               Remove
             </button>
           </div>
         )}
-        {departureNote && !selected && (
+        {departureNote && (
           <p role="alert" className="rounded-xl border border-[#B42318]/30 bg-[#B42318]/5 p-4 text-sm text-[#B42318]">
             {departureNote}
           </p>

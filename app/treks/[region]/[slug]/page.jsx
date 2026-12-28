@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import TrekDetailPage from "@/components/treks/TrekDetailPage";
-import { getPublishedTrek } from "@/lib/content/public";
+import { getPublishedTrek, getSitePage } from "@/lib/content/public";
 import { hasTrekPage, trekPath } from "@/lib/content/trekView";
 import { seoMetadata } from "@/lib/content/seo";
 
@@ -27,5 +27,7 @@ export default async function TrekRoute({ params }) {
   await connection();
   const trek = await findTrek(params);
   if (!trek) notFound();
-  return <TrekDetailPage data={trek} />;
+  // The enquiry form uses the Contact page form content (admin Pages & Policies).
+  const { enquiryForm } = (await getSitePage("contact")).content;
+  return <TrekDetailPage data={trek} enquiryForm={enquiryForm} />;
 }
