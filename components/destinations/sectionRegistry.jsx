@@ -15,6 +15,7 @@ import { CustomSections, GallerySection, OverviewSection } from "@/components/de
 import ItineraryAccordion from "@/components/content/ItineraryAccordion";
 import { HighlightsSection, InclusionsSection } from "@/components/content/PackageSections";
 import PackageListing from "@/components/packages/PackageListing";
+import TripEnquiry from "@/components/contact/TripEnquiry";
 
 export const sectionRegistry = {
   packages: (section) => <PackageSection section={section} />,
@@ -33,4 +34,17 @@ export const sectionRegistry = {
   itinerary: (section) => <ItineraryAccordion content={section} />,
   inclusions: (section) => <InclusionsSection content={section} />,
   "package-listing": (section) => <PackageListing content={section} />,
+  // context.enquiryForm: the Contact page form content (admin Pages & Policies), passed by DestinationPage.
+  enquiry: (section, context) => (
+    <TripEnquiry
+      kind={section.kind}
+      id={section.slug}
+      name={section.name}
+      duration={section.duration}
+      price={section.price}
+      priceIndicative={section.priceIndicative}
+      note={section.note}
+      enquiryForm={context?.enquiryForm}
+    />
+  ),
 };

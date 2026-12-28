@@ -9,7 +9,8 @@ import Button from "@/components/ui/Button";
 /**
  * Accordion of questions; one open at a time.
  * content: { id, title, subtitle, items: [{ question, answer }], defaultOpen? (index, or -1 for none),
- *   variant?: "split" (detail pages: forest green band, package photo panel on the left), image? }
+ *   variant?: "split" (detail pages: forest green band, package photo panel on the left), image?,
+ *   ctaHref? (the split band's button: the page's enquiry form, "#enquiry"; the Contact page by default) }
  */
 export default function DestinationFAQ({ content }) {
   const headingId = `${content.id ?? "faq"}-heading`;
@@ -88,7 +89,7 @@ function SplitFAQ({ content, headingId, baseId, open, setOpen }) {
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/75 sm:text-[15px]">
             {content.subtitle || "Quick answers to common questions. Still unsure? Our team is happy to help."}
           </p>
-          <Button href="/contact" size="md" className="mt-6 self-start">
+          <Button href={content.ctaHref || "/contact"} size="md" className="mt-6 self-start">
             Talk to our team
             <ArrowRight aria-hidden="true" className="h-4 w-4" />
           </Button>

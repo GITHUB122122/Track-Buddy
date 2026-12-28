@@ -10,8 +10,9 @@ import { formatINR } from "@/utils/formatters";
  * Shared destination page template. Everything destination specific (hero slides, section
  * order, headings, packages, images) comes from the `destination` config object, built by
  * lib/content/destinationView.js for both the website and the admin preview.
+ * enquiryForm: the Contact page form content for the enquiry section (built-in content by default).
  */
-export default function DestinationPage({ destination }) {
+export default function DestinationPage({ destination, enquiryForm }) {
   const { hero, simpleHero, sections = [], settings = {} } = destination;
 
   return (
@@ -22,6 +23,7 @@ export default function DestinationPage({ destination }) {
           heading={hero.heading ?? `Explore ${destination.name}`}
           label={hero.label ?? `Featured ${destination.name} journeys`}
           intervalMs={settings.heroIntervalMs}
+          ctaHref="#enquiry"
         />
       )}
       {!hero && simpleHero && (
@@ -34,7 +36,7 @@ export default function DestinationPage({ destination }) {
           ) : (
             <p className="mt-6 text-xl font-bold text-[#F2B441] sm:text-2xl">{formatINR(null)}</p>
           )}
-          <Button href="/contact" size="md" className="mt-7">
+          <Button href="#enquiry" size="md" className="mt-7">
             {simpleHero.cta}
             <ArrowRight aria-hidden="true" className="h-4 w-4" />
           </Button>
@@ -49,7 +51,7 @@ export default function DestinationPage({ destination }) {
           }
           return null;
         }
-        return <Fragment key={section.id ?? `${section.type}-${index}`}>{render(section)}</Fragment>;
+        return <Fragment key={section.id ?? `${section.type}-${index}`}>{render(section, { enquiryForm })}</Fragment>;
       })}
     </>
   );

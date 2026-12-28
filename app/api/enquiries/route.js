@@ -4,9 +4,9 @@ import { connectToDatabase } from "@/lib/mongodb";
 import { newEmailDelivery, notifyEnquiry } from "@/lib/email/enquiryNotifications";
 import { checkRateLimit, checkSameOrigin, clientIp, fail, json, readJson, recordAttempt, serverError, tooManyAttempts } from "@/lib/auth/request";
 import Enquiry from "@/models/Enquiry";
-import { getOpenDeparture, getOpenPackage } from "@/lib/content/public";
+import { getOpenDeparture, getOpenDestination, getOpenPackage, getOpenTrek } from "@/lib/content/public";
 
-// Public enquiry submissions (Contact page, Build My Trip, partnership form). Stored privately in
+// Public enquiry submissions (Contact page, detail page forms, Build My Trip, partnership form). Stored privately in
 // MongoDB; only the admin API can read them. Same-origin JSON only, and rate limited per IP.
 // The enquiry is saved first; the admin and customer emails are sent after the response (see
 // lib/email/enquiryNotifications.js), so email problems never lose an enquiry or slow the form.
@@ -17,7 +17,7 @@ const DUPLICATE_WINDOW_MS = 10 * 60 * 1000; // an identical resubmission within 
 const KINDS = { contact: "General", "build-my-trip": "Build My Trip", partnership: "Partnership" };
 const text = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const OBJECT_ID = /^[a-f0-9]{24}$/;
-const PACKAGE_SLUG = /^[a-z0-9][a-z0-9-]{0,119}$/;
+const PACKAGE_SLUG = /^[a-z0-9][a-z0-9-]{0,119}$/; // also trek and destination slugs
 
 export async function POST(request) {
   const blocked = checkSameOrigin(request);
@@ -60,16 +60,32 @@ export async function POST(request) {
       const message = "This package is no longer available. You can still send a general enquiry.";
       return fail(400, message, { code: "package_unavailable", fieldErrors: { package: message } });
     }
-    // The departure or package is shown as "Interested in" in the admin inbox and the notification emails.
+    // The trek or destination of the detail page the form is on (published, or the enquiry is refused).
+    const wantsTrek = kind === "contact" && !wantsDeparture && !wantsPackage && body.trek != null && body.trek !== "";
+    const trek = wantsTrek && typeof body.trek === "string" && PACKAGE_SLUG.test(body.trek) ? await getOpenTrek(body.trek) : null;
+    const wantsDestination = kind === "contact" && !wantsDeparture && !wantsPackage && !wantsTrek && body.destinationSlug != null && body.destinationSlug !== "";
+    const place = wantsDestination && typeof body.destinationSlug === "string" && PACKAGE_SLUG.test(body.destinationSlug) ? await getOpenDestination(body.destinationSlug) : null;
+    if ((wantsTrek && !trek) || (wantsDestination && !place)) {
+      const message = `This ${wantsTrek ? "trek" : "destination"} is no longer available. You can still send a general enquiry.`;
+      return fail(400, message, { code: "trip_unavailable", fieldErrors: { [wantsTrek ? "trek" : "destinationSlug"]: message } });
+    }
+    // The departure, package, trek or destination is shown as "Interested in" in the admin inbox and the
+    // notification emails.
     const details =
       kind === "partnership"
         ? { organization: text(body.organization, 200), partnershipType: text(body.partnershipType, 120) }
         : tourPackage
           ? { interest: tourPackage.label, destination: tourPackage.destinationName }
-          : { interest: departure ? departure.label : text(body.interest, 120), destination: text(body.destination, 120) };
+          : trek
+            ? { interest: trek.label, destination: trek.region }
+            : place
+              ? { interest: `${place.label} trip`, destination: place.label }
+              : { interest: departure ? departure.label : text(body.interest, 120), destination: text(body.destination, 120) };
     const subject = Object.values(details).filter(Boolean).join(", ");
     if (departure) details.departureId = departure.id;
     if (tourPackage) details.packageSlug = tourPackage.id;
+    if (trek) details.trekSlug = trek.id;
+    if (place) details.destinationSlug = place.id;
 
     // A double click or repeated submit of the same enquiry is accepted but not stored or emailed again.
     const fingerprint = createHash("sha256").update([values.email, kind, values.message.replace(/\s+/g, " ").toLowerCase()].join("\n")).digest("hex");

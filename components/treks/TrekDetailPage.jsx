@@ -4,10 +4,13 @@ import DestinationHeading from "@/components/destinations/DestinationHeading";
 import DestinationQuickFacts from "@/components/destinations/DestinationQuickFacts";
 import DestinationFAQ from "@/components/destinations/DestinationFAQ";
 import ContactCTA from "@/components/contact/ContactCTA";
+import TripEnquiry from "@/components/contact/TripEnquiry";
+import DepartureEnquireButton from "@/components/contact/DepartureEnquireButton";
+import { enquiryForm as defaultEnquiryForm } from "@/data/contact";
 import { formatINR } from "@/utils/formatters";
 import PageHero from "@/components/content/PageHero";
 import { GallerySection, OverviewSection } from "@/components/destinations/DestinationExtras";
-import { upcomingDepartures } from "@/lib/content/departures";
+import { departureLabel, upcomingDepartures } from "@/lib/content/departures";
 import ItineraryAccordion from "@/components/content/ItineraryAccordion";
 import { HighlightsSection, InclusionsSection, PROVISIONAL_NOTE } from "@/components/content/PackageSections";
 
@@ -27,8 +30,9 @@ const formatDeparture = (iso) =>
 /**
  * Trek detail page (/treks/<region>/<slug>), built from the trek editor fields. Used by the website
  * and by the admin preview (with unsaved values), so both render identically.
+ * enquiryForm: the Contact page form content (admin Pages & Policies), the built-in one by default.
  */
-export default function TrekDetailPage({ data, emptyNote = null }) {
+export default function TrekDetailPage({ data, emptyNote = null, enquiryForm = defaultEnquiryForm }) {
   const name = filled(data.name) ? data.name.trim() : "Untitled trek";
   const price = Number(data.price);
   const facts = [
@@ -66,7 +70,7 @@ export default function TrekDetailPage({ data, emptyNote = null }) {
         ) : (
           <p className="mt-6 text-xl font-bold text-[#F2B441] sm:text-2xl">{formatINR(null)}</p>
         )}
-        <Button href={departures.length || schedule.length ? "#departures" : "/contact"} size="md" className="mt-7">
+        <Button href="#enquiry" size="md" className="mt-7">
           Enquire Now
           <ArrowRight aria-hidden="true" className="h-4 w-4" />
         </Button>
@@ -75,6 +79,17 @@ export default function TrekDetailPage({ data, emptyNote = null }) {
       <DestinationQuickFacts content={{ id: "trek-facts", label: `${name} at a glance`, items: facts }} />
 
       <OverviewSection content={{ id: "trek-overview", title: { lead: "About the ", highlight: "trek", tail: "" }, summary: "", introduction: data.introduction }} />
+
+      <TripEnquiry
+        kind="trek"
+        id={data.slug}
+        name={name}
+        duration={data.duration}
+        price={price > 0 ? price : null}
+        priceIndicative={!!data.priceIndicative}
+        note={data.provisional ? PROVISIONAL_NOTE : ""}
+        enquiryForm={enquiryForm}
+      />
 
       <GallerySection
         content={{ id: "trek-gallery", images: data.gallery ?? [], exclude: [data.cover?.url], name, title: { lead: "Moments from the ", highlight: "trail", tail: "" } }}
@@ -117,11 +132,7 @@ export default function TrekDetailPage({ data, emptyNote = null }) {
                       <span className="text-lg font-bold text-[#0F2A24]">{formatINR(d.finalPrice)}</span>
                       <span className="ml-1 text-xs text-[#0F2A24]/55">per person</span>
                     </p>
-                    {d.bookable && (
-                      <Button href={`/contact?departure=${d.id}#enquiry`} size="sm">
-                        Enquire
-                      </Button>
-                    )}
+                    {d.bookable && <DepartureEnquireButton departure={{ id: d.id, label: departureLabel(name, d.startDate), price: d.finalPrice, seatsLeft: d.seatsLeft }} />}
                   </div>
                 </li>
               ))}
@@ -157,6 +168,7 @@ export default function TrekDetailPage({ data, emptyNote = null }) {
             items: faqs,
             defaultOpen: 0,
             variant: "split",
+            ctaHref: "#enquiry",
             image: data.cover?.url ? data.cover : (data.gallery ?? []).find((g) => g?.url),
           }}
         />
@@ -169,8 +181,8 @@ export default function TrekDetailPage({ data, emptyNote = null }) {
           heading: "Ready to plan your",
           accent: "trek?",
           description: "Send us your dates and group size and we will help you plan the trek.",
-          cta: "Contact Us",
-          href: "/contact",
+          cta: "Enquire Now",
+          href: "#enquiry",
         }}
       />
     </>

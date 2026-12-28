@@ -7,7 +7,7 @@ import DestinationFAQ from "@/components/destinations/DestinationFAQ";
 import { GallerySection, OverviewSection } from "@/components/destinations/DestinationExtras";
 import ItineraryAccordion from "@/components/content/ItineraryAccordion";
 import { HighlightsSection, InclusionsSection, PROVISIONAL_NOTE } from "@/components/content/PackageSections";
-import ContactForm from "@/components/contact/ContactForm";
+import TripEnquiry from "@/components/contact/TripEnquiry";
 import { enquiryForm as defaultEnquiryForm } from "@/data/contact";
 import PackageListing from "@/components/packages/PackageListing";
 import { formatINR } from "@/utils/formatters";
@@ -97,6 +97,8 @@ export default function PackageDetailPage({ data, destination = null, others = [
 
       <OverviewSection content={{ id: "package-overview", title: { lead: "About this ", highlight: "package", tail: "" }, summary: "", introduction: data.introduction }} />
 
+      <TripEnquiry kind="package" id={data.slug} name={name} duration={data.duration} price={price} priceIndicative={!!data.priceIndicative} note={note} enquiryForm={enquiryForm} />
+
       <GallerySection content={{ id: "package-gallery", images: data.gallery ?? [], exclude: [data.cover?.url], name, title: { lead: "Trip in ", highlight: "pictures", tail: "" } }} />
 
       <HighlightsSection content={{ id: "package-highlights", title: { lead: "Package ", highlight: "highlights", tail: "" }, items: highlights }} />
@@ -104,31 +106,6 @@ export default function PackageDetailPage({ data, destination = null, others = [
       <ItineraryAccordion content={{ id: "package-itinerary", title: { lead: "Day by day ", highlight: "itinerary", tail: "" }, note, days: itinerary, duration: data.duration, gallery: data.gallery, cover: data.cover }} />
 
       <InclusionsSection content={{ id: "package-inclusions", title: { lead: "What's ", highlight: "included", tail: "" }, note, inclusions, exclusions }} />
-
-      <section aria-labelledby="package-enquiry-heading" className="py-10 lg:py-12">
-        <div className="mx-auto grid max-w-7xl gap-6 px-5 sm:px-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)] lg:gap-10">
-          <div className="self-start rounded-[24px] bg-[#0F2A24] p-7 text-white sm:p-9 lg:sticky lg:top-28">
-            <p className="text-xs font-semibold tracking-[0.18em] text-[#F2B441] uppercase">Plan this trip</p>
-            <h2 id="package-enquiry-heading" className="font-display mt-3 text-3xl leading-[1.1] font-bold tracking-tight text-balance sm:text-4xl">
-              {name}
-            </h2>
-            {filled(data.duration) && <p className="mt-3 text-[15px] text-white/75">{data.duration}</p>}
-            <p className="mt-6 text-sm text-white/70">{price ? priceLabel : "Pricing"}</p>
-            <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
-              <span className="text-3xl font-bold text-[#F2B441]">{formatINR(price)}</span>
-              {price && <span className="text-sm text-white/70">per person</span>}
-            </p>
-            <p className="mt-6 text-[15px] leading-relaxed text-white/75">
-              Share your travel dates and group size. We will confirm availability, hotels and the final price, and adjust the plan to suit you.
-            </p>
-            {note && <p className="mt-5 w-fit rounded-full bg-[#F2B441]/15 px-4 py-1.5 text-xs font-semibold text-[#F2B441]">{note}</p>}
-          </div>
-          <ContactForm
-            content={{ ...enquiryForm, heading: "Enquire about this package", text: "Tell us your travel dates and group size and our team will get back to you." }}
-            tourPackage={data.slug ? { id: data.slug, label: name, price, priceIndicative: !!data.priceIndicative } : null}
-          />
-        </div>
-      </section>
 
       {faqs.length > 0 && (
         <DestinationFAQ
@@ -138,6 +115,7 @@ export default function PackageDetailPage({ data, destination = null, others = [
             items: faqs,
             defaultOpen: 0,
             variant: "split",
+            ctaHref: "#enquiry",
             image: data.cover?.url ? data.cover : (data.gallery ?? []).find((g) => g?.url),
           }}
         />
