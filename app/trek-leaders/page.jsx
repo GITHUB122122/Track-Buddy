@@ -4,12 +4,13 @@ import FeatureGrid from "@/components/support/FeatureGrid";
 import TeamSection from "@/components/support/TeamSection";
 import { connection } from "next/server";
 import { trekLeaders } from "@/data/support";
+import { seoMetadata } from "@/lib/content/seo";
 import { getActiveTeam } from "@/lib/content/public";
 
-export const metadata = {
+export const metadata = seoMetadata({
   title: "Our Trek Leaders | Tripophile",
   description: "Meet the people behind Tripophile journeys and learn why knowledgeable, well prepared trek leaders matter in the mountains.",
-};
+}, { path: "/trek-leaders" });
 
 export default async function TrekLeadersPage() {
   await connection();

@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { CircleAlert, CircleCheck, Info } from "lucide-react";
+import { fitUpload } from "@/app/admin/_lib/fitUpload";
 
 // Shared admin state for every admin page, backed by MongoDB. The panel layout loads the data on the
 // server (after the admin session check) and passes it in; every action calls the authenticated
@@ -77,13 +78,22 @@ export function AdminStoreProvider({ initialData, children }) {
         setData((d) => ({ ...d, settings: saved }));
         return saved;
       },
-      /** Uploads image files to the media library. Returns { items, errors }. */
+      /** Uploads image files to the media library, one request each (host body size limit). Returns { items, errors }. */
       async uploadMedia(files) {
-        const form = new FormData();
-        for (const file of files) form.append("file", file);
-        const result = await api("/api/admin/media", { method: "POST", form });
-        setCollection("media", (list) => [...result.items, ...list]);
-        return result;
+        const items = [];
+        const failures = [];
+        for (const file of files) {
+          try {
+            const form = new FormData();
+            form.append("file", await fitUpload(file));
+            items.push(...(await api("/api/admin/media", { method: "POST", form })).items);
+          } catch (error) {
+            failures.push({ file, error });
+          }
+        }
+        if (!items.length && failures.length) throw failures[0].error;
+        setCollection("media", (list) => [...items, ...list]);
+        return { items, errors: failures.map(({ file, error }) => `${file.name}: ${error.message}`) };
       },
       async updateMedia(id, patch) {
         const { item } = await api(`/api/admin/media/${encodeURIComponent(id)}`, { method: "PATCH", body: patch });
@@ -92,7 +102,7 @@ export function AdminStoreProvider({ initialData, children }) {
       },
       async replaceMedia(id, file) {
         const form = new FormData();
-        form.append("file", file);
+        form.append("file", await fitUpload(file));
         const { item } = await api(`/api/admin/media/${encodeURIComponent(id)}`, { method: "PUT", form });
         replace("media", { ...item, version: Date.now() });
         return item;

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import TrekRegionPage from "@/components/treks/TrekRegionPage";
 import { getTrekRegionPage } from "@/lib/content/public";
+import { seoMetadata } from "@/lib/content/seo";
 
 // One page per region with published treks in MongoDB, all built by the shared template
 // (data/treks/template.js) with content from Trek Regions in the admin. Unknown regions, or
@@ -12,11 +13,7 @@ export async function generateMetadata({ params }) {
   const { region: slug } = await params;
   const region = await getTrekRegionPage(slug);
   if (!region) return {};
-  return {
-    title: region.seo?.title ?? `Trekking in ${region.name} | Tripophile`,
-    description: region.seo?.description,
-    alternates: { canonical: `/treks/${slug}` },
-  };
+  return seoMetadata(region.seo, { path: `/treks/${slug}`, fallback: { title: `Trekking in ${region.name} | Tripophile` } });
 }
 
 export default async function TrekRegionRoute({ params }) {

@@ -5,6 +5,7 @@ import Media from "@/models/Media";
 
 // Public image delivery from GridFS: /api/media/<media id>. The address never changes when an admin
 // replaces the file, so browsers revalidate with the ETag (the stored file id) after a short time.
+// s-maxage lets the hosting CDN (Vercel) keep a copy for the same 5 minutes instead of reading GridFS each time.
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +21,7 @@ export async function GET(request, { params }) {
     const etag = `"${media.fileId}"`;
     const headers = {
       "Content-Type": media.contentType || "application/octet-stream",
-      "Cache-Control": "public, max-age=300, stale-while-revalidate=86400",
+      "Cache-Control": "public, max-age=300, s-maxage=300, stale-while-revalidate=86400",
       ETag: etag,
       "X-Content-Type-Options": "nosniff",
       "Content-Security-Policy": "default-src 'none'; sandbox",
