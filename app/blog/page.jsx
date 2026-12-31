@@ -4,13 +4,14 @@ import BlogGrid from "@/components/blog/BlogGrid";
 import AboutHeading from "@/components/about/AboutHeading";
 import { blogCategories, blogListing } from "@/data/blog";
 import { getPublishedArticles } from "@/lib/content/public";
+import { seoMetadata } from "@/lib/content/seo";
 import { toCard } from "@/lib/content/blogView";
 
-export const metadata = {
+export const metadata = seoMetadata({
   title: "Travel Journal | Tripophile",
   description:
     "Travel stories, destination guides and mountain travel tips from the Tripophile journal.",
-};
+}, { path: "/blog" });
 
 export default async function BlogPage() {
   await connection(); // published articles come from MongoDB on each visit (cached until an admin change)

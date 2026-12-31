@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { after } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { newEmailDelivery, notifyEnquiry } from "@/lib/email/enquiryNotifications";
-import { checkRateLimit, checkSameOrigin, clientIp, fail, json, readJson, recordAttempt, serverError, tooManyAttempts } from "@/lib/auth/request";
+import { checkSameOrigin, clientIp, fail, json, readJson, reserveAttempt, serverError, tooManyAttempts } from "@/lib/auth/request";
 import Enquiry from "@/models/Enquiry";
 import { getOpenDeparture, getOpenDestination, getOpenPackage, getOpenTrek } from "@/lib/content/public";
 
@@ -13,6 +13,8 @@ import { getOpenDeparture, getOpenDestination, getOpenPackage, getOpenTrek } fro
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const LIMIT_PER_WINDOW = 8; // per IP address per 15 minutes
+// Per email address too: each enquiry emails a confirmation to it, which must not be usable to flood someone.
+const LIMIT_PER_EMAIL = 5;
 const DUPLICATE_WINDOW_MS = 10 * 60 * 1000; // an identical resubmission within 10 minutes is ignored
 const KINDS = { contact: "General", "build-my-trip": "Build My Trip", partnership: "Partnership" };
 const text = (v, max) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -42,10 +44,11 @@ export async function POST(request) {
 
   try {
     await connectToDatabase();
-    const key = `enquiry:ip:${clientIp(request)}`;
-    const limit = await checkRateLimit([{ key, limit: LIMIT_PER_WINDOW }]);
+    const limit = await reserveAttempt([
+      { key: `enquiry:ip:${clientIp(request)}`, limit: LIMIT_PER_WINDOW },
+      { key: `enquiry:email:${values.email}`, limit: LIMIT_PER_EMAIL },
+    ]);
     if (limit.limited) return tooManyAttempts(limit.retryAfter);
-    await recordAttempt([key]);
 
     // A chosen departure (admin Departures) must be published, upcoming and still taking bookings.
     const departure = wantsDeparture && typeof body.departure === "string" && OBJECT_ID.test(body.departure) ? await getOpenDeparture(body.departure) : null;
